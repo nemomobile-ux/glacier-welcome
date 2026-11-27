@@ -79,4 +79,59 @@
         <translation>Sprache</translation>
     </message>
 </context>
+<context>
+    <name>NetworkPage</name>
+    <message>
+        <source>Network</source>
+        <translation>Netzwerk</translation>
+    </message>
+    <message>
+        <source>Connect to mobile network or Wi-Fi</source>
+        <translation>Mit Mobilfunknetz oder WLAN verbinden</translation>
+    </message>
+    <message>
+        <source>Mobile network</source>
+        <translation>Mobilfunknetz</translation>
+    </message>
+    <message>
+        <source>Mobile data</source>
+        <translation>Mobile Daten</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Aktiviert</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Deaktiviert</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>WLAN</translation>
+    </message>
+    <message>
+        <source>Available networks</source>
+        <translation>Verfügbare Netzwerke</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Verbunden</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Überspringen</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+</context>
 </TS>

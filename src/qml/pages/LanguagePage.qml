@@ -35,18 +35,12 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
-import org.nemomobile.devicelock 1.0
-
 Page {
     id: languagePage
 
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Language")
-    }
-
-    SecurityCodeSettings {
-        id: securityCodeSettings
     }
 
     ListModel {
@@ -86,11 +80,7 @@ Page {
 
             onClicked: {
                 welcome.setLanguage(model.locale)
-                if (securityCodeSettings.set) {
-                    root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
-                } else {
-                    root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
-                }
+                root.pageStack.replace(Qt.resolvedUrl("NetworkPage.qml"))
             }
         }
     }

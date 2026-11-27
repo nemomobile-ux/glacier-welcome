@@ -79,4 +79,59 @@
         <translation>ভাষা</translation>
     </message>
 </context>
+<context>
+    <name>NetworkPage</name>
+    <message>
+        <source>Network</source>
+        <translation>নেটওয়ার্ক</translation>
+    </message>
+    <message>
+        <source>Connect to mobile network or Wi-Fi</source>
+        <translation>মোবাইল নেটওয়ার্ক বা Wi-Fi-এ সংযোগ করুন</translation>
+    </message>
+    <message>
+        <source>Mobile network</source>
+        <translation>মোবাইল নেটওয়ার্ক</translation>
+    </message>
+    <message>
+        <source>Mobile data</source>
+        <translation>মোবাইল ডেটা</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>সক্রিয়</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>নিষ্ক্রিয়</translation>
+    </message>
+    <message>
+        <source>Wi-Fi</source>
+        <translation>Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Available networks</source>
+        <translation>উপলব্ধ নেটওয়ার্ক</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>সংযুক্ত</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>এড়িয়ে যান</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>সংযোগ করুন</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>বাতিল</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>পাসওয়ার্ড</translation>
+    </message>
+</context>
 </TS>
