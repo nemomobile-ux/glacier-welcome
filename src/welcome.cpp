@@ -31,18 +31,11 @@
 
 #include "welcome.h"
 
-#include <QDBusPendingCall>
 #include <QDBusVariant>
-#include <QDebug>
-#include <QFile>
-#include <QStandardPaths>
-
-#include <glacierdevicepassword.h>
 
 Welcome::Welcome(QObject* parent)
     : QObject(parent)
-    , m_mceDbus(new QDBusInterface("com.nokia.mce", "/com/nokia/mce/request", "com.nokia.mce.request", QDBusConnection::systemBus()))
-    , m_password(new GlacierDevicePassword(this))
+    , m_mceDbus(new QDBusInterface("com.nokia.mce", "/com/nokia/mce/request", "com.nokia.mce.request", QDBusConnection::systemBus(), this))
 {
 }
 
@@ -58,33 +51,4 @@ void Welcome::endWelcome()
     m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(0)));
     m_mceDbus->asyncCall("req_tklock_mode_change", "locked");
     m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(0)));
-}
-
-bool Welcome::passwordIsSet()
-{
-    return m_password->isSet();
-}
-
-void Welcome::setPassword(const QString password)
-{
-
-    if (!m_password->setCode("", password.toUtf8())) {
-        emit setPassError();
-        qWarning() << "Setting of password failed";
-    } else {
-        emit setPassOk();
-    }
-}
-
-QString Welcome::pass1() const
-{
-    return m_pass1;
-}
-
-void Welcome::setPass1(const QString& newPass1)
-{
-    if (m_pass1 == newPass1)
-        return;
-    m_pass1 = newPass1;
-    emit pass1Changed();
 }

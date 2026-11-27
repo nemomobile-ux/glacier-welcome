@@ -33,18 +33,20 @@ import QtQuick
 import Nemo
 
 Item {
-    id:button
+    id: button
     width: Theme.itemWidthSmall
     height: width
 
+    signal digitClicked(string digit)
+    signal digitPressAndHold(string digit)
 
-    Rectangle{
+    Rectangle {
         id: buttonBackground
         anchors.fill: parent
         color: Theme.backgroundColor
-        radius: width/2
+        radius: width / 2
         opacity: 0.5
-        visible: numLabel.text != "OK" && numLabel.text != "<"
+        visible: numLabel.text !== "OK" && numLabel.text !== "<"
     }
 
     Text {
@@ -56,7 +58,7 @@ Item {
         font.bold: true
     }
 
-    MouseArea{
+    MouseArea {
         anchors.fill: parent
 
         onPressed: {
@@ -65,36 +67,18 @@ Item {
         }
 
         onReleased: {
-            if(numLabel.text == "OK" || numLabel.text == "<") {
+            if (numLabel.text === "OK" || numLabel.text === "<") {
                 buttonBackground.visible = false
             }
             buttonBackground.color = Theme.backgroundColor
         }
 
         onClicked: {
-            feedbackLabel.text = " "
-            if (numLabel.text !== "<" && numLabel.text !== "OK") {
-                lockCodeField.insert(lockCodeField.cursorPosition, numLabel.text)
-            } else {
-                if (numLabel.text === "OK") {
-                    if(!welcome.pass1) {
-                        welcome.pass1 = lockCodeField.text
-                        lockCodeField.text = ""
-                    } else {
-                        if(welcome.pass1 == lockCodeField.text) {
-                            welcome.setPassword(lockCodeField.text)
-                        }
-                    }
-                } else if (numLabel.text === "<"){
-                    lockCodeField.text = lockCodeField.text.slice(0, -1)
-                }
-            }
+            button.digitClicked(numLabel.text)
         }
 
         onPressAndHold: {
-            if (numLabel.text === "<"){
-                lockCodeField.text = ""
-            }
+            button.digitPressAndHold(numLabel.text)
         }
     }
 }

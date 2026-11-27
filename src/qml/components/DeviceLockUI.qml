@@ -33,21 +33,74 @@ import QtQuick
 import Nemo
 import Nemo.Controls
 
+import org.nemomobile.devicelock 1.0
+
 Item {
     id: deviceLockUi
 
     width: codePad.width
-    height: visible ? messagesRow.height + lockCode.height + Theme.itemWidthSmall*4 + Theme.itemSpacingSmall * 6 : 0
+    height: visible ? messagesRow.height + lockCode.height + Theme.itemWidthSmall * 4 + Theme.itemSpacingSmall * 6 : 0
 
-    onVisibleChanged: lockCodeField.text = ""
+    property string firstCode: ""
+
+    SecurityCodeSettings {
+        id: securityCodeSettings
+
+        onChanged: {
+            root.pageStack.replace(Qt.resolvedUrl("../pages/SetupIsEndPage.qml"))
+        }
+
+        onChangeAborted: {
+            deviceLockUi.firstCode = ""
+            lockCodeField.text = ""
+            feedbackLabel.text = qsTr("Can't set password")
+        }
+    }
+
+    Authenticator {
+        id: authenticator
+    }
+
+    AuthenticationInput {
+        id: authInput
+        active: true
+        registered: true
+
+        onAuthenticationStarted: {
+            feedbackLabel.text = qsTr("Enter security code")
+            lockCodeField.text = ""
+        }
+
+        onFeedback: function(feedback, data) {
+            displayFeedback(feedback, data)
+        }
+
+        onError: function(error) {
+            feedbackLabel.text = qsTr("Error")
+            lockCodeField.text = ""
+        }
+
+        onAuthenticationEnded: function(confirmed) {
+            if (confirmed && !securityCodeSettings.set) {
+                feedbackLabel.text = qsTr("Enter new security code")
+                lockCodeField.text = ""
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        if (!securityCodeSettings.set) {
+            feedbackLabel.text = qsTr("Enter security code")
+        }
+    }
 
     Column {
         id: codePadColumn
         anchors.bottom: deviceLockUi.bottom
 
-        SequentialAnimation  {
-            id: animation;
-            SequentialAnimation  {
+        SequentialAnimation {
+            id: animation
+            SequentialAnimation {
                 loops: 4
                 NumberAnimation { target: codePad; property: "anchors.horizontalCenterOffset"; to: 55; duration: 50 }
                 NumberAnimation { target: codePad; property: "anchors.horizontalCenterOffset"; to: 0; duration: 50 }
@@ -63,22 +116,21 @@ Item {
                 id: feedbackLabel
                 width: parent.width
                 font.pixelSize: Theme.fontSizeMedium
-                text: ""
+                text: qsTr("Enter security code")
                 horizontalAlignment: Text.AlignHCenter
             }
         }
 
-        Item{
+        Item {
             id: lockCode
             width: codePad.width
             height: Theme.itemHeightExtraLarge
-
             anchors.horizontalCenter: parent.horizontalCenter
 
             TextField {
                 id: lockCodeField
-                width: parent.width - Theme.itemSpacingSmall*2
-                anchors{
+                width: parent.width - Theme.itemSpacingSmall * 2
+                anchors {
                     left: parent.left
                     leftMargin: Theme.itemSpacingSmall
                     verticalCenter: parent.verticalCenter
@@ -86,13 +138,14 @@ Item {
                 horizontalAlignment: TextInput.AlignHCenter
                 background: Item {}
                 readOnly: true
+                echoMode: TextInput.PasswordEchoOnEdit
                 font.pixelSize: Theme.fontSizeExtraLarge
             }
         }
 
         Grid {
             id: codePad
-            width: Theme.itemWidthSmall*3 + Theme.itemSpacingSmall*4
+            width: Theme.itemWidthSmall * 3 + Theme.itemSpacingSmall * 4
             height: childrenRect.height
             anchors.horizontalCenter: parent.horizontalCenter
             padding: Theme.itemSpacingSmall
@@ -100,20 +153,76 @@ Item {
             columns: 3
             Repeater {
                 model: ["1","2","3","4","5","6","7","8","9","<","0","OK"]
-                delegate: NumPadButton {}
+                delegate: NumPadButton {
+                    onDigitClicked: function(digit) {
+                        if (digit !== "<" && digit !== "OK") {
+                            lockCodeField.insert(lockCodeField.cursorPosition, digit)
+                        } else if (digit === "OK") {
+                            submitCode()
+                        } else if (digit === "<") {
+                            lockCodeField.text = lockCodeField.text.slice(0, -1)
+                        }
+                    }
+                    onDigitPressAndHold: function(digit) {
+                        if (digit === "<") {
+                            lockCodeField.text = ""
+                        }
+                    }
+                }
             }
         }
     }
 
-    Connections{
-        target: welcome
-        function onSetPassOk() {
-            root.pageStack.replace(Qt.resolvedUrl("../pages/SetupIsEndPage.qml"))
+    function submitCode() {
+        if (lockCodeField.text.length === 0) {
+            return
         }
-        function onSetPassError() {
-            welcome.pass1 = ""
-            feedbackLabel.text = qsTr("Can't set password")
-            lockCodeField.text = "";
+
+        if (deviceLockUi.firstCode === "") {
+            deviceLockUi.firstCode = lockCodeField.text
+            lockCodeField.text = ""
+            feedbackLabel.text = qsTr("Repeat security code")
+            return
+        }
+
+        if (deviceLockUi.firstCode !== lockCodeField.text) {
+            deviceLockUi.firstCode = ""
+            lockCodeField.text = ""
+            feedbackLabel.text = qsTr("Security codes don't match")
+            animation.start()
+            return
+        }
+
+        securityCodeSettings.change(lockCodeField.text)
+    }
+
+    function displayFeedback(feedback, data) {
+        switch (feedback) {
+        case AuthenticationInput.EnterSecurityCode:
+            feedbackLabel.text = qsTr("Enter security code")
+            lockCodeField.text = ""
+            break
+        case AuthenticationInput.EnterNewSecurityCode:
+        case AuthenticationInput.RepeatNewSecurityCode:
+            feedbackLabel.text = qsTr("Enter new security code")
+            lockCodeField.text = ""
+            break
+        case AuthenticationInput.SecurityCodesDoNotMatch:
+            feedbackLabel.text = qsTr("Security codes don't match")
+            lockCodeField.text = ""
+            animation.start()
+            break
+        case AuthenticationInput.IncorrectSecurityCode:
+            feedbackLabel.text = qsTr("Incorrect code")
+            lockCodeField.text = ""
+            animation.start()
+            break
+        case AuthenticationInput.TemporarilyLocked:
+            feedbackLabel.text = qsTr("Temporarily locked")
+            lockCodeField.text = ""
+            break
+        default:
+            break
         }
     }
 }

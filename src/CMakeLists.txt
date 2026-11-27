@@ -1,24 +1,26 @@
 set(PROJECT
     glacier-welcome)
 
-set(SRC 
+set(SRC
     main.cpp
+    welcome.cpp
 )
 
-qt6_add_resources(RESOURCES qml/${PROJECT}.qrc)
+set(HEADERS
+    welcome.h
+)
 
-add_executable(${PROJECT} ${SRC} ${RESOURCES}
-    welcome.h welcome.cpp)
+qt_add_resources(RESOURCES qml/${PROJECT}.qrc)
 
-include_directories(${CMAKE_SOURCE_DIR}/lib)
+add_executable(${PROJECT} ${SRC} ${HEADERS} ${RESOURCES})
 
 target_link_libraries(${PROJECT}
-	Qt6::Gui
-	Qt6::Qml
-	Qt6::Quick
-        Qt6::DBus
-        Glacier::App
-        PkgConfig::GLACIERPASSWORD)
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::Quick
+    Qt6::DBus
+    Glacier::App
+)
 
 install(TARGETS ${PROJECT} RUNTIME
-	DESTINATION ${CMAKE_INSTALL_BINDIR})
+    DESTINATION ${CMAKE_INSTALL_BINDIR})

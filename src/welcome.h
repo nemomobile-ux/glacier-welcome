@@ -34,30 +34,16 @@
 
 #include <QDBusInterface>
 #include <QObject>
-class GlacierDevicePassword;
 
 class Welcome : public QObject {
     Q_OBJECT
-    Q_PROPERTY(QString pass1 READ pass1 WRITE setPass1 NOTIFY pass1Changed FINAL)
 public:
     explicit Welcome(QObject* parent = nullptr);
     Q_INVOKABLE void startWelcome();
     Q_INVOKABLE void endWelcome();
-    Q_INVOKABLE bool passwordIsSet();
-    Q_INVOKABLE void setPassword(const QString password);
-
-    QString pass1() const;
-    void setPass1(const QString& newPass1);
-
-signals:
-    void pass1Changed();
-    void setPassError();
-    void setPassOk();
 
 private:
     QDBusInterface* m_mceDbus;
-    GlacierDevicePassword* m_password;
-    QString m_pass1;
 };
 
 #endif // WELCOME_H

@@ -35,6 +35,8 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
+import org.nemomobile.devicelock 1.0
+
 import "../components"
 
 Page {
@@ -43,6 +45,10 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Welcome")
+    }
+
+    SecurityCodeSettings {
+        id: securityCodeSettings
     }
 
     Rectangle{
@@ -126,7 +132,7 @@ Page {
         interval: 1000;
         running: false;
         onTriggered: {
-            if(welcome.passwordIsSet()) {
+            if (securityCodeSettings.set) {
                 root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
             } else {
                 root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))

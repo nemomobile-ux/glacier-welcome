@@ -17,9 +17,6 @@ set(CMAKE_INSTALL_PREFIX /usr)
 set(QT_MIN_VERSION "6.0.0")
 find_package(Qt6 COMPONENTS Gui Qml Quick DBus LinguistTools REQUIRED)
 find_package(Glacier 0.9.0 COMPONENTS App REQUIRED)
-find_package(PkgConfig REQUIRED)
-
-pkg_check_modules(GLACIERPASSWORD glacierdevicepassword REQUIRED IMPORTED_TARGET)
 
 add_subdirectory(src)
 
