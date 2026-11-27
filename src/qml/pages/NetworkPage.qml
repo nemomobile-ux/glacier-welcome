@@ -34,7 +34,6 @@ import QtQuick.Controls
 
 import Nemo
 import Nemo.Controls
-import Nemo.Dialogs 1.0
 
 import Connman 0.2
 import QOfono
@@ -45,6 +44,7 @@ Page {
     id: networkPage
 
     property var selectedService: null
+    property bool passwordRequested: false
 
     headerTools: HeaderToolsLayout {
         id: tools
@@ -175,11 +175,65 @@ Page {
                         }
                         networkPage.selectedService = modelData
                         passphraseField.text = modelData.passphrase ? modelData.passphrase : ""
+                        connectionStatus.text = ""
                         if (modelData.securityType === NetworkService.SecurityNone) {
+                            networkPage.passwordRequested = false
                             spinner.visible = true
                             modelData.requestConnect()
                         } else {
-                            connectDialog.open()
+                            networkPage.passwordRequested = true
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: Theme.fillDarkColor
+                visible: networkPage.passwordRequested
+            }
+
+            Label {
+                visible: networkPage.passwordRequested
+                width: parent.width
+                text: networkPage.selectedService ? networkPage.selectedService.name : ""
+                font.pixelSize: Theme.fontSizeLarge
+                color: Theme.textColor
+            }
+
+            TextField {
+                id: passphraseField
+                visible: networkPage.passwordRequested
+                width: parent.width
+                echoMode: TextInput.Password
+                placeholderText: qsTr("Password")
+            }
+
+            Row {
+                visible: networkPage.passwordRequested
+                width: parent.width
+                spacing: Theme.itemSpacingSmall
+
+                Button {
+                    width: (parent.width - Theme.itemSpacingSmall) / 2
+                    text: qsTr("Cancel")
+                    onClicked: {
+                        networkPage.passwordRequested = false
+                        passphraseField.text = ""
+                    }
+                }
+
+                Button {
+                    width: (parent.width - Theme.itemSpacingSmall) / 2
+                    text: qsTr("Connect")
+                    primary: true
+                    onClicked: {
+                        if (networkPage.selectedService) {
+                            networkPage.selectedService.passphrase = passphraseField.text
+                            spinner.visible = true
+                            connectionStatus.text = ""
+                            networkPage.selectedService.requestConnect()
                         }
                     }
                 }
@@ -208,42 +262,12 @@ Page {
         }
     }
 
-    CustomDialog {
-        id: connectDialog
-        inline: false
-        acceptText: qsTr("Connect")
-        cancelText: qsTr("Cancel")
-        headingText: networkPage.selectedService ? networkPage.selectedService.name : ""
-
-        content: [
-            Item {
-                width: connectDialog.width
-                height: passphraseField.height + Theme.itemSpacingLarge
-
-                TextField {
-                    id: passphraseField
-                    width: parent.width - Theme.itemSpacingLarge * 2
-                    x: Theme.itemSpacingLarge
-                    echoMode: TextInput.Password
-                    placeholderText: qsTr("Password")
-                }
-            }
-        ]
-
-        onAccepted: {
-            if (networkPage.selectedService) {
-                networkPage.selectedService.passphrase = passphraseField.text
-                spinner.visible = true
-                networkPage.selectedService.requestConnect()
-            }
-        }
-    }
-
     Connections {
         target: networkPage.selectedService
         function onConnectedChanged() {
             if (networkPage.selectedService && (networkPage.selectedService.state === "online" || networkPage.selectedService.state === "ready")) {
                 spinner.visible = false
+                networkPage.passwordRequested = false
                 connectionStatus.text = qsTr("Connected")
             }
         }
