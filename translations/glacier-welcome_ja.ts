@@ -134,4 +134,51 @@
         <translation>パスワード</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>日付と時刻</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>日付、時刻、タイムゾーンを設定</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>時刻の自動更新</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>有効</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>無効</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>タイムゾーンの自動更新</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>現在のタイムゾーン</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>タイムゾーンを検索</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>日付</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>時刻</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>次へ</translation>
+    </message>
+</context>
 </TS>

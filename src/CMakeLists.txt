@@ -4,10 +4,12 @@ set(PROJECT
 set(SRC
     main.cpp
     welcome.cpp
+    timezonesmodel.cpp
 )
 
 set(HEADERS
     welcome.h
+    timezonesmodel.h
 )
 
 qt_add_resources(RESOURCES qml/${PROJECT}.qrc)

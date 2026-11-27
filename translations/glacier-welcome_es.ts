@@ -134,4 +134,51 @@
         <translation>Contraseña</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Fecha y hora</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Configurar fecha, hora y zona horaria</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Actualización automática de la hora</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activado</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Actualización automática de zona horaria</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Zona horaria actual</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Buscar zona horaria</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Fecha</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Hora</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Siguiente</translation>
+    </message>
+</context>
 </TS>

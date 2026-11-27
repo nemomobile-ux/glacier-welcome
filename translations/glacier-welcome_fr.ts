@@ -134,4 +134,51 @@
         <translation>Mot de passe</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Date et heure</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Définir la date, l&#x27;heure et le fuseau horaire</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Mise à jour automatique de l&#x27;heure</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Mise à jour automatique du fuseau horaire</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Fuseau horaire actuel</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Rechercher un fuseau horaire</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Suivant</translation>
+    </message>
+</context>
 </TS>

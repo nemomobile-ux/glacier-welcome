@@ -134,4 +134,51 @@
         <translation>Пароль</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Дата й час</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Встановіть дату, час і часовий пояс</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Автоматичне оновлення часу</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Увімкнено</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Вимкнено</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Автоматичне оновлення часового поясу</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Поточний часовий пояс</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Пошук часового поясу</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Час</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далі</translation>
+    </message>
+</context>
 </TS>

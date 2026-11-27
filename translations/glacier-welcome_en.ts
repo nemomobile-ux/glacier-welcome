@@ -134,4 +134,51 @@
         <translation>Password</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Date and time</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Set date, time and time zone</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Automatic time update</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Enabled</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Disabled</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Automatic time zone update</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Current time zone</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Search time zone</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Time</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Next</translation>
+    </message>
+</context>
 </TS>

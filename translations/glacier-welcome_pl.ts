@@ -134,4 +134,51 @@
         <translation>Hasło</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Data i godzina</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Ustaw datę, godzinę i strefę czasową</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Automatyczna aktualizacja czasu</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Włączone</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Wyłączone</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Automatyczna aktualizacja strefy czasowej</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Bieżąca strefa czasowa</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Szukaj strefy czasowej</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Data</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Godzina</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Dalej</translation>
+    </message>
+</context>
 </TS>

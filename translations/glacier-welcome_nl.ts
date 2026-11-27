@@ -134,4 +134,51 @@
         <translation>Wachtwoord</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Datum en tijd</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Datum, tijd en tijdzone instellen</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Automatische tijdupdate</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Ingeschakeld</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Uitgeschakeld</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Automatische tijdzone-update</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Huidige tijdzone</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Tijdzone zoeken</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Tijd</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Volgende</translation>
+    </message>
+</context>
 </TS>

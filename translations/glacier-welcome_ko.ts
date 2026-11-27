@@ -134,4 +134,51 @@
         <translation>비밀번호</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>날짜 및 시간</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>날짜, 시간 및 시간대 설정</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>자동 시간 업데이트</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>사용</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>사용 안 함</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>자동 시간대 업데이트</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>현재 시간대</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>시간대 검색</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>날짜</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>다음</translation>
+    </message>
+</context>
 </TS>

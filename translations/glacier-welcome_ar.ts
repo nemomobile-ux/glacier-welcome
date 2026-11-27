@@ -134,4 +134,51 @@
         <translation>كلمة المرور</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>التاريخ والوقت</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>تعيين التاريخ والوقت والمنطقة الزمنية</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>تحديث الوقت تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>مفعّل</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>معطّل</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>تحديث المنطقة الزمنية تلقائيًا</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>المنطقة الزمنية الحالية</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>البحث عن منطقة زمنية</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>التاريخ</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>الوقت</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>التالي</translation>
+    </message>
+</context>
 </TS>

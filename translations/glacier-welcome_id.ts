@@ -134,4 +134,51 @@
         <translation>Kata sandi</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Tanggal dan waktu</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Atur tanggal, waktu, dan zona waktu</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Pembaruan waktu otomatis</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Aktif</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Nonaktif</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Pembaruan zona waktu otomatis</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Zona waktu saat ini</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Cari zona waktu</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Tanggal</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Waktu</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Berikutnya</translation>
+    </message>
+</context>
 </TS>

@@ -134,4 +134,51 @@
         <translation>Parola</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Tarih ve saat</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Tarih, saat ve saat dilimini ayarlayın</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Otomatik saat güncellemesi</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Etkin</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Devre dışı</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Otomatik saat dilimi güncellemesi</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Geçerli saat dilimi</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Saat dilimi ara</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Tarih</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Saat</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>İleri</translation>
+    </message>
+</context>
 </TS>

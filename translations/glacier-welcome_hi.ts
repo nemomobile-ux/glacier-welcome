@@ -134,4 +134,51 @@
         <translation>पासवर्ड</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>दिनांक और समय</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>दिनांक, समय और समय क्षेत्र सेट करें</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>स्वचालित समय अपडेट</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>सक्षम</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>अक्षम</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>स्वचालित समय क्षेत्र अपडेट</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>वर्तमान समय क्षेत्र</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>समय क्षेत्र खोजें</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>दिनांक</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>अगला</translation>
+    </message>
+</context>
 </TS>

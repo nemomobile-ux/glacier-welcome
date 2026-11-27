@@ -39,6 +39,7 @@ import Connman 0.2
 import QOfono
 
 import org.nemomobile.devicelock 1.0
+import org.nemomobile.systemsettings 1.0
 
 Page {
     id: networkPage
@@ -60,6 +61,10 @@ Page {
 
     SecurityCodeSettings {
         id: securityCodeSettings
+    }
+
+    DateTimeSettings {
+        id: dateTimeSettings
     }
 
     OfonoManager {
@@ -278,10 +283,16 @@ Page {
     }
 
     function nextPage() {
-        if (securityCodeSettings.set) {
-            root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
+        var timeIsValid = new Date().getFullYear() >= 2024
+        var timezoneIsSet = dateTimeSettings.timezone !== ""
+        if (timeIsValid && timezoneIsSet) {
+            if (securityCodeSettings.set) {
+                root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
+            } else {
+                root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
+            }
         } else {
-            root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
+            root.pageStack.replace(Qt.resolvedUrl("DateTimePage.qml"))
         }
     }
 }

@@ -134,4 +134,51 @@
         <translation>密码</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>日期和时间</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>设置日期、时间和时区</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>自动更新时间</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>已启用</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>已禁用</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>自动更新时区</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>当前时区</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>搜索时区</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>日期</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>下一步</translation>
+    </message>
+</context>
 </TS>

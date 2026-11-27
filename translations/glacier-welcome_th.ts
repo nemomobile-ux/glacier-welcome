@@ -134,4 +134,51 @@
         <translation>รหัสผ่าน</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>วันที่และเวลา</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>ตั้งวันที่ เวลา และเขตเวลา</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>อัปเดตเวลาอัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>เปิดใช้งาน</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>ปิดใช้งาน</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>อัปเดตเขตเวลาอัตโนมัติ</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>เขตเวลาปัจจุบัน</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>ค้นหาเขตเวลา</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>วันที่</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>เวลา</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>ถัดไป</translation>
+    </message>
+</context>
 </TS>

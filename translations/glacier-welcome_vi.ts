@@ -134,4 +134,51 @@
         <translation>Mật khẩu</translation>
     </message>
 </context>
+<context>
+    <name>DateTimePage</name>
+    <message>
+        <source>Date and time</source>
+        <translation>Ngày và giờ</translation>
+    </message>
+    <message>
+        <source>Set date, time and time zone</source>
+        <translation>Đặt ngày, giờ và múi giờ</translation>
+    </message>
+    <message>
+        <source>Automatic time update</source>
+        <translation>Tự động cập nhật thời gian</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Đã bật</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Đã tắt</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Tự động cập nhật múi giờ</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Múi giờ hiện tại</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Tìm múi giờ</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Ngày</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Giờ</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Tiếp theo</translation>
+    </message>
+</context>
 </TS>
