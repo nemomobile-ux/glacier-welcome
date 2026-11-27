@@ -34,6 +34,7 @@
 #include <QCoreApplication>
 #include <QDBusVariant>
 #include <QDebug>
+#include <QDir>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlEngine>
@@ -67,14 +68,24 @@ void Welcome::setLanguage(const QString& localeName)
     QTranslator* translator = new QTranslator(this);
     const QString appName = QCoreApplication::applicationName();
     const QString translationsPath = QStringLiteral("/usr/share/%1/translations/").arg(appName);
+    const QStringList searchPaths = {
+        translationsPath,
+        QStringLiteral(":/translations/"),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/translations/"),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../translations/"),
+        QDir::currentPath() + QStringLiteral("/translations/")
+    };
 
-    bool loaded = translator->load(locale, appName, QStringLiteral("_"), translationsPath);
-    if (!loaded) {
-        loaded = translator->load(locale, appName, QStringLiteral("_"), QStringLiteral(":/translations/"));
+    bool loaded = false;
+    for (const QString& path : searchPaths) {
+        if (translator->load(locale, appName, QStringLiteral("_"), path)) {
+            loaded = true;
+            break;
+        }
     }
 
     if (!loaded) {
-        qWarning() << "Failed to load translation for" << localeName << "in" << translationsPath;
+        qWarning() << "Failed to load translation for" << localeName << "in" << searchPaths;
         translator->deleteLater();
         return;
     }

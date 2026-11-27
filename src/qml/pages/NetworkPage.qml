@@ -34,6 +34,7 @@ import QtQuick.Controls
 
 import Nemo
 import Nemo.Controls
+import Nemo.Dialogs 1.0
 
 import Connman 0.2
 import QOfono
@@ -207,25 +208,27 @@ Page {
         }
     }
 
-    Dialog {
+    CustomDialog {
         id: connectDialog
         inline: false
         acceptText: qsTr("Connect")
         cancelText: qsTr("Cancel")
         headingText: networkPage.selectedService ? networkPage.selectedService.name : ""
 
-        content: Item {
-            width: parent.width
-            height: passphraseField.height + Theme.itemSpacingLarge
+        content: [
+            Item {
+                width: connectDialog.width
+                height: passphraseField.height + Theme.itemSpacingLarge
 
-            TextField {
-                id: passphraseField
-                width: parent.width - Theme.itemSpacingLarge * 2
-                x: Theme.itemSpacingLarge
-                echoMode: TextInput.Password
-                placeholderText: qsTr("Password")
+                TextField {
+                    id: passphraseField
+                    width: parent.width - Theme.itemSpacingLarge * 2
+                    x: Theme.itemSpacingLarge
+                    echoMode: TextInput.Password
+                    placeholderText: qsTr("Password")
+                }
             }
-        }
+        ]
 
         onAccepted: {
             if (networkPage.selectedService) {
