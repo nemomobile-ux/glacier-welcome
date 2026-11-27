@@ -73,7 +73,10 @@ void Welcome::setLanguage(const QString& localeName)
         QStringLiteral(":/translations/"),
         QCoreApplication::applicationDirPath() + QStringLiteral("/translations/"),
         QCoreApplication::applicationDirPath() + QStringLiteral("/../translations/"),
-        QDir::currentPath() + QStringLiteral("/translations/")
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../"),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../../"),
+        QDir::currentPath() + QStringLiteral("/translations/"),
+        QDir::currentPath() + QStringLiteral("/")
     };
 
     bool loaded = false;
