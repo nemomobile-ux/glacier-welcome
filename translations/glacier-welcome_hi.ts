@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="hi">
+<context>
+    <name>WelcomePage</name>
+    <message>
+        <source>Welcome</source>
+        <translation>स्वागत है</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Welcome</source>
+        <translation>स्वागत है</translation>
+    </message>
+</context>
+<context>
+    <name>SetPasswordPage</name>
+    <message>
+        <source>Set password</source>
+        <translation>पासवर्ड सेट करें</translation>
+    </message>
+</context>
+<context>
+    <name>SetupIsEndPage</name>
+    <message>
+        <source>Setup Complete</source>
+        <translation>सेटअप पूर्ण</translation>
+    </message>
+    <message>
+        <source>Your device is ready to use</source>
+        <translation>आपका डिवाइस उपयोग के लिए तैयार है</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>ठीक है</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceLockUI</name>
+    <message>
+        <source>Can&#x27;t set password</source>
+        <translation>पासवर्ड सेट नहीं किया जा सकता</translation>
+    </message>
+    <message>
+        <source>Enter security code</source>
+        <translation>सुरक्षा कोड दर्ज करें</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>त्रुटि</translation>
+    </message>
+    <message>
+        <source>Enter new security code</source>
+        <translation>नया सुरक्षा कोड दर्ज करें</translation>
+    </message>
+    <message>
+        <source>Repeat security code</source>
+        <translation>सुरक्षा कोड दोहराएं</translation>
+    </message>
+    <message>
+        <source>Security codes don&#x27;t match</source>
+        <translation>सुरक्षा कोड मेल नहीं खाते</translation>
+    </message>
+    <message>
+        <source>Incorrect code</source>
+        <translation>गलत कोड</translation>
+    </message>
+    <message>
+        <source>Temporarily locked</source>
+        <translation>अस्थायी रूप से लॉक किया गया</translation>
+    </message>
+</context>
+</TS>

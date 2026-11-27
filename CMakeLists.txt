@@ -20,4 +20,13 @@ find_package(Glacier 0.9.0 COMPONENTS App REQUIRED)
 
 add_subdirectory(src)
 
+# Translations
+file(GLOB TS_FILES translations/*.ts)
+qt_add_translation(QM_FILES ${TS_FILES})
+add_custom_target(translations DEPENDS ${QM_FILES})
+add_dependencies(glacier-welcome translations)
+
+install(FILES ${QM_FILES}
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-welcome/translations)
+
 install(FILES data/glacier-welcome.service DESTINATION /usr/lib/systemd/system)

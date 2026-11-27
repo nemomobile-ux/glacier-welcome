@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>WelcomePage</name>
+    <message>
+        <source>Welcome</source>
+        <translation>欢迎</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>Welcome</source>
+        <translation>欢迎</translation>
+    </message>
+</context>
+<context>
+    <name>SetPasswordPage</name>
+    <message>
+        <source>Set password</source>
+        <translation>设置密码</translation>
+    </message>
+</context>
+<context>
+    <name>SetupIsEndPage</name>
+    <message>
+        <source>Setup Complete</source>
+        <translation>设置完成</translation>
+    </message>
+    <message>
+        <source>Your device is ready to use</source>
+        <translation>您的设备已准备就绪</translation>
+    </message>
+    <message>
+        <source>Ok</source>
+        <translation>确定</translation>
+    </message>
+</context>
+<context>
+    <name>DeviceLockUI</name>
+    <message>
+        <source>Can&#x27;t set password</source>
+        <translation>无法设置密码</translation>
+    </message>
+    <message>
+        <source>Enter security code</source>
+        <translation>输入安全码</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>错误</translation>
+    </message>
+    <message>
+        <source>Enter new security code</source>
+        <translation>输入新的安全码</translation>
+    </message>
+    <message>
+        <source>Repeat security code</source>
+        <translation>重复安全码</translation>
+    </message>
+    <message>
+        <source>Security codes don&#x27;t match</source>
+        <translation>安全码不匹配</translation>
+    </message>
+    <message>
+        <source>Incorrect code</source>
+        <translation>代码错误</translation>
+    </message>
+    <message>
+        <source>Temporarily locked</source>
+        <translation>暂时锁定</translation>
+    </message>
+</context>
+</TS>
