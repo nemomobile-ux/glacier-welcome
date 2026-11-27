@@ -72,4 +72,11 @@
         <translation>অস্থায়ীভাবে লক করা হয়েছে</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>ভাষা</translation>
+    </message>
+</context>
 </TS>

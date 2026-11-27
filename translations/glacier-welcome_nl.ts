@@ -72,4 +72,11 @@
         <translation>Tijdelijk vergrendeld</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Taal</translation>
+    </message>
+</context>
 </TS>

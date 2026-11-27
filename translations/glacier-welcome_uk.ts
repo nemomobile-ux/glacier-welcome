@@ -72,4 +72,11 @@
         <translation>Тимчасово заблоковано</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Мова</translation>
+    </message>
+</context>
 </TS>

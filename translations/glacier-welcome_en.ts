@@ -72,4 +72,11 @@
         <translation>Temporarily locked</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Language</translation>
+    </message>
+</context>
 </TS>

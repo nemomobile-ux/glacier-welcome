@@ -72,4 +72,11 @@
         <translation>Vorübergehend gesperrt</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+</context>
 </TS>

@@ -2,6 +2,7 @@
     <qresource prefix="/">
         <file>glacier-welcome.qml</file>
         <file>pages/WelcomePage.qml</file>
+        <file>pages/LanguagePage.qml</file>
         <file>components/SayMeHello.qml</file>
         <file>pages/SetPasswordPage.qml</file>
         <file>pages/SetupIsEndPage.qml</file>

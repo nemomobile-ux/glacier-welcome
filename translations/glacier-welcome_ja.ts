@@ -72,4 +72,11 @@
         <translation>一時的にロックされています</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>言語</translation>
+    </message>
+</context>
 </TS>

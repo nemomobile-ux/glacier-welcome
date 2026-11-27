@@ -31,11 +31,17 @@
 
 #include "welcome.h"
 
+#include <QCoreApplication>
 #include <QDBusVariant>
+#include <QDebug>
+#include <QGuiApplication>
+#include <QLocale>
+#include <QQmlEngine>
 
 Welcome::Welcome(QObject* parent)
     : QObject(parent)
     , m_mceDbus(new QDBusInterface("com.nokia.mce", "/com/nokia/mce/request", "com.nokia.mce.request", QDBusConnection::systemBus(), this))
+    , m_translator(nullptr)
 {
 }
 
@@ -51,4 +57,38 @@ void Welcome::endWelcome()
     m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(0)));
     m_mceDbus->asyncCall("req_tklock_mode_change", "locked");
     m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(0)));
+}
+
+void Welcome::setLanguage(const QString& localeName)
+{
+    QLocale locale(localeName);
+    QLocale::setDefault(locale);
+
+    QTranslator* translator = new QTranslator(this);
+    const QString appName = QCoreApplication::applicationName();
+    const QString translationsPath = QStringLiteral("/usr/share/%1/translations/").arg(appName);
+
+    bool loaded = translator->load(locale, appName, QStringLiteral("_"), translationsPath);
+    if (!loaded) {
+        loaded = translator->load(locale, appName, QStringLiteral("_"), QStringLiteral(":/translations/"));
+    }
+
+    if (!loaded) {
+        qWarning() << "Failed to load translation for" << localeName << "in" << translationsPath;
+        translator->deleteLater();
+        return;
+    }
+
+    if (m_translator) {
+        QCoreApplication::removeTranslator(m_translator);
+        m_translator->deleteLater();
+    }
+
+    QCoreApplication::installTranslator(translator);
+    m_translator = translator;
+
+    const auto engines = qmlEngine(this);
+    if (engines) {
+        engines->retranslate();
+    }
 }

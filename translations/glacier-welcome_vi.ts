@@ -72,4 +72,11 @@
         <translation>Tạm thời bị khóa</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Ngôn ngữ</translation>
+    </message>
+</context>
 </TS>

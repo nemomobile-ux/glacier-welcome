@@ -72,4 +72,11 @@
         <translation>مقفل مؤقتًا</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>اللغة</translation>
+    </message>
+</context>
 </TS>

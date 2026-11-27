@@ -72,4 +72,11 @@
         <translation>Geçici olarak kilitlendi</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Dil</translation>
+    </message>
+</context>
 </TS>

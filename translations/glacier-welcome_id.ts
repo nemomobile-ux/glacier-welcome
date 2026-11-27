@@ -72,4 +72,11 @@
         <translation>Terkunci sementara</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Bahasa</translation>
+    </message>
+</context>
 </TS>

@@ -34,6 +34,7 @@
 
 #include <QDBusInterface>
 #include <QObject>
+#include <QTranslator>
 
 class Welcome : public QObject {
     Q_OBJECT
@@ -41,9 +42,11 @@ public:
     explicit Welcome(QObject* parent = nullptr);
     Q_INVOKABLE void startWelcome();
     Q_INVOKABLE void endWelcome();
+    Q_INVOKABLE void setLanguage(const QString& localeName);
 
 private:
     QDBusInterface* m_mceDbus;
+    QTranslator* m_translator;
 };
 
 #endif // WELCOME_H

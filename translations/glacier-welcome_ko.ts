@@ -72,4 +72,11 @@
         <translation>일시적으로 잠김</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>언어</translation>
+    </message>
+</context>
 </TS>

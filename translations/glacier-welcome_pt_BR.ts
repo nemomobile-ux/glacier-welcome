@@ -72,4 +72,11 @@
         <translation>Bloqueado temporariamente</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>Idioma</translation>
+    </message>
+</context>
 </TS>

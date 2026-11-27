@@ -72,4 +72,11 @@
         <translation>ล็อกชั่วคราว</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>ภาษา</translation>
+    </message>
+</context>
 </TS>

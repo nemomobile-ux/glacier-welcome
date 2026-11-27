@@ -72,4 +72,11 @@
         <translation>暂时锁定</translation>
     </message>
 </context>
+<context>
+    <name>LanguagePage</name>
+    <message>
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+</context>
 </TS>
