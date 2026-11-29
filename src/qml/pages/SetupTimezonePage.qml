@@ -54,62 +54,64 @@ Page {
         id: timeZonesModel
     }
 
-    Column {
+    Flickable {
         anchors.fill: parent
-        anchors.margins: Theme.itemSpacingLarge
-        spacing: Theme.itemSpacingLarge
+        contentHeight: contentColumn.height + Theme.itemSpacingLarge * 2
+        clip: true
 
-        ListViewItemWithActions {
-            width: parent.width
-            label: qsTr("Automatic time zone update")
-            description: dateTimeSettings.automaticTimezoneUpdate ? qsTr("Enabled") : qsTr("Disabled")
-            showNext: false
-            iconVisible: false
-            onClicked: {
-                dateTimeSettings.automaticTimezoneUpdate = !dateTimeSettings.automaticTimezoneUpdate
-            }
-        }
+        Column {
+            id: contentColumn
+            width: parent.width - Theme.itemSpacingLarge * 2
+            x: Theme.itemSpacingLarge
+            y: Theme.itemSpacingLarge
+            spacing: Theme.itemSpacingLarge
 
-        Label {
-            width: parent.width
-            text: qsTr("Current time zone") + ": " + dateTimeSettings.timezone
-            wrapMode: Text.Wrap
-            font.pixelSize: Theme.fontSizeSmall
-        }
-
-        TextField {
-            id: timezoneSearch
-            width: parent.width
-            placeholderText: qsTr("Search time zone")
-            onTextChanged: timeZonesModel.search(text)
-        }
-
-        ListView {
-            id: tzList
-            width: parent.width
-            height: parent.height - y - nextButton.height - Theme.itemSpacingLarge * 2
-            clip: true
-            model: timeZonesModel
-            section.property: ""
-
-            delegate: ListViewItemWithActions {
-                label: model.name
-                selected: dateTimeSettings.timezone === model.name
-                showNext: false
-                iconVisible: false
+            RightCheckBox {
+                id: automaticTimezoneUpdateCheckbox
+                width: parent.width
+                label: qsTr("Automatic time zone update")
+                checked: dateTimeSettings.automaticTimezoneUpdate
                 onClicked: {
-                    dateTimeSettings.timezone = model.name
+                    dateTimeSettings.automaticTimezoneUpdate = automaticTimezoneUpdateCheckbox.checked
                 }
             }
-        }
 
-        Button {
-            id: nextButton
-            width: parent.width
-            text: qsTr("Next")
-            primary: true
-            onClicked: {
-                root.pageStack.replace(Qt.resolvedUrl("SetupDatePage.qml"))
+            Label {
+                width: parent.width
+                text: qsTr("Current time zone") + ": " + dateTimeSettings.timezone
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+            }
+
+            TextField {
+                id: timezoneSearch
+                width: parent.width
+                placeholderText: qsTr("Search time zone")
+                onTextChanged: timeZonesModel.search(text)
+            }
+
+            Repeater {
+                model: timeZonesModel
+                delegate: ListViewItemWithActions {
+                    width: contentColumn.width
+                    label: model.name
+                    selected: dateTimeSettings.timezone === model.name
+                    showNext: false
+                    iconVisible: false
+                    onClicked: {
+                        dateTimeSettings.timezone = model.name
+                    }
+                }
+            }
+
+            Button {
+                id: nextButton
+                width: parent.width
+                text: qsTr("Next")
+                primary: true
+                onClicked: {
+                    root.pageStack.replace(Qt.resolvedUrl("SetupDatePage.qml"))
+                }
             }
         }
     }
