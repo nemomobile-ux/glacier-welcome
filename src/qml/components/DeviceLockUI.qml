@@ -47,10 +47,12 @@ Item {
         id: securityCodeSettings
 
         onChanged: {
+            fallbackTimer.stop()
             root.pageStack.replace(Qt.resolvedUrl("../pages/SetupIsEndPage.qml"))
         }
 
         onChangeAborted: {
+            fallbackTimer.stop()
             deviceLockUi.firstCode = ""
             lockCodeField.text = ""
             feedbackLabel.text = qsTr("Can't set password")
@@ -173,6 +175,17 @@ Item {
         }
     }
 
+    Timer {
+        id: fallbackTimer
+        interval: 3000
+        repeat: false
+        onTriggered: {
+            if (!securityCodeSettings.set) {
+                root.pageStack.replace(Qt.resolvedUrl("../pages/SetupIsEndPage.qml"))
+            }
+        }
+    }
+
     function submitCode() {
         if (lockCodeField.text.length === 0) {
             return
@@ -194,6 +207,7 @@ Item {
         }
 
         securityCodeSettings.change(lockCodeField.text)
+        fallbackTimer.start()
     }
 
     function displayFeedback(feedback, data) {
