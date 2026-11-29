@@ -90,6 +90,7 @@ Page {
             height: parent.height - y - nextButton.height - Theme.itemSpacingLarge * 2
             clip: true
             model: timeZonesModel
+            section.property: ""
 
             delegate: ListViewItemWithActions {
                 label: model.name

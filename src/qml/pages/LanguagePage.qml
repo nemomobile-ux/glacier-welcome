@@ -72,6 +72,7 @@ Page {
         anchors.fill: parent
         clip: true
         model: languageModel
+        section.property: ""
 
         delegate: ListViewItemWithActions {
             label: model.name
