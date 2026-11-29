@@ -66,13 +66,14 @@ Page {
             y: Theme.itemSpacingLarge
             spacing: Theme.itemSpacingLarge
 
-            RightCheckBox {
-                id: automaticTimezoneUpdateCheckbox
+            ListViewItemWithActions {
                 width: parent.width
                 label: qsTr("Automatic time zone update")
-                checked: dateTimeSettings.automaticTimezoneUpdate
+                description: dateTimeSettings.automaticTimezoneUpdate ? qsTr("Enabled") : qsTr("Disabled")
+                showNext: false
+                iconVisible: false
                 onClicked: {
-                    dateTimeSettings.automaticTimezoneUpdate = automaticTimezoneUpdateCheckbox.checked
+                    dateTimeSettings.automaticTimezoneUpdate = !dateTimeSettings.automaticTimezoneUpdate
                 }
             }
 
