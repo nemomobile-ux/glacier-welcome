@@ -36,6 +36,11 @@
         <source>Ok</source>
         <translation>확인</translation>
     </message>
+
+    <message>
+        <source>Your device is ready to work</source>
+        <translation>기기를 사용할 준비가 되었습니다</translation>
+    </message>
 </context>
 <context>
     <name>DeviceLockUI</name>

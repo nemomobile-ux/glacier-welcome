@@ -48,7 +48,11 @@ Page {
     Label{
         id: endLabel
         anchors.centerIn: parent
-        text: qsTr("Your device is ready to use")
+        width: parent.width - Theme.itemSpacingLarge * 2
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        font.pixelSize: Theme.fontSizeLarge
+        text: qsTr("Your device is ready to work")
     }
 
     Button{

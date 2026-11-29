@@ -36,6 +36,11 @@
         <source>Ok</source>
         <translation>ঠিক আছে</translation>
     </message>
+
+    <message>
+        <source>Your device is ready to work</source>
+        <translation>আপনার ডিভাইস কাজের জন্য প্রস্তুত</translation>
+    </message>
 </context>
 <context>
     <name>DeviceLockUI</name>

@@ -36,6 +36,11 @@
         <source>Ok</source>
         <translation>OK</translation>
     </message>
+
+    <message>
+        <source>Your device is ready to work</source>
+        <translation>Il dispositivo è pronto per l&#x27;uso</translation>
+    </message>
 </context>
 <context>
     <name>DeviceLockUI</name>

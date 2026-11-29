@@ -36,6 +36,11 @@
         <source>Ok</source>
         <translation>موافق</translation>
     </message>
+
+    <message>
+        <source>Your device is ready to work</source>
+        <translation>جهازك جاهز للعمل</translation>
+    </message>
 </context>
 <context>
     <name>DeviceLockUI</name>
