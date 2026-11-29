@@ -55,15 +55,20 @@ Page {
     }
 
     Flickable {
-        anchors.fill: parent
-        contentHeight: contentColumn.height + Theme.itemSpacingLarge * 2
+        id: contentFlickable
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: nextButton.top
+            margins: Theme.itemSpacingLarge
+        }
+        contentHeight: contentColumn.height
         clip: true
 
         Column {
             id: contentColumn
-            width: parent.width - Theme.itemSpacingLarge * 2
-            x: Theme.itemSpacingLarge
-            y: Theme.itemSpacingLarge
+            width: parent.width
             spacing: Theme.itemSpacingLarge
 
             ListViewItemWithActions {
@@ -104,16 +109,21 @@ Page {
                     }
                 }
             }
+        }
+    }
 
-            Button {
-                id: nextButton
-                width: parent.width
-                text: qsTr("Next")
-                primary: true
-                onClicked: {
-                    root.pageStack.replace(Qt.resolvedUrl("SetupDatePage.qml"))
-                }
-            }
+    Button {
+        id: nextButton
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            margins: Theme.itemSpacingLarge
+        }
+        text: qsTr("Next")
+        primary: true
+        onClicked: {
+            root.pageStack.replace(Qt.resolvedUrl("SetupDatePage.qml"))
         }
     }
 }

@@ -50,32 +50,50 @@ Page {
         id: dateTimeSettings
     }
 
-    Column {
-        anchors.fill: parent
-        anchors.margins: Theme.itemSpacingLarge
-        spacing: Theme.itemSpacingLarge
-
-        Label {
-            width: parent.width
-            text: qsTr("Set date")
-            font.pixelSize: Theme.fontSizeMedium
+    Flickable {
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: nextButton.top
+            margins: Theme.itemSpacingLarge
         }
+        contentHeight: contentColumn.height
+        clip: true
 
-        DatePicker {
-            id: datePicker
+        Column {
+            id: contentColumn
             width: parent.width
-            onDateSelect: function(date) {
-                dateTimeSettings.setDate(date)
+            spacing: Theme.itemSpacingLarge
+
+            Label {
+                width: parent.width
+                text: qsTr("Set date")
+                font.pixelSize: Theme.fontSizeMedium
+            }
+
+            DatePicker {
+                id: datePicker
+                width: parent.width
+                onDateSelect: function(date) {
+                    dateTimeSettings.setDate(date)
+                }
             }
         }
+    }
 
-        Button {
-            width: parent.width
-            text: qsTr("Next")
-            primary: true
-            onClicked: {
-                root.pageStack.replace(Qt.resolvedUrl("SetupTimePage.qml"))
-            }
+    Button {
+        id: nextButton
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            margins: Theme.itemSpacingLarge
+        }
+        text: qsTr("Next")
+        primary: true
+        onClicked: {
+            root.pageStack.replace(Qt.resolvedUrl("SetupTimePage.qml"))
         }
     }
 }

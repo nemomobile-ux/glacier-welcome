@@ -54,44 +54,62 @@ Page {
         id: securityCodeSettings
     }
 
-    Column {
-        anchors.fill: parent
-        anchors.margins: Theme.itemSpacingLarge
-        spacing: Theme.itemSpacingLarge
-
-        Label {
-            width: parent.width
-            text: qsTr("Set time")
-            font.pixelSize: Theme.fontSizeMedium
+    Flickable {
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: nextButton.top
+            margins: Theme.itemSpacingLarge
         }
+        contentHeight: contentColumn.height
+        clip: true
 
-        TextField {
-            id: timeField
+        Column {
+            id: contentColumn
             width: parent.width
-            text: Qt.formatDateTime(new Date(), "HH:mm")
-            inputMethodHints: Qt.ImhDigitsOnly
-            inputMask: "00:00;_"
-            horizontalAlignment: TextInput.AlignHCenter
-            font.pixelSize: Theme.fontSizeExtraLarge
+            spacing: Theme.itemSpacingLarge
 
-            onEditingFinished: {
-                var values = text.split(":")
-                if (values.length === 2) {
-                    dateTimeSettings.setTime(parseInt(values[0]), parseInt(values[1]))
+            Label {
+                width: parent.width
+                text: qsTr("Set time")
+                font.pixelSize: Theme.fontSizeMedium
+            }
+
+            TextField {
+                id: timeField
+                width: parent.width
+                text: Qt.formatDateTime(new Date(), "HH:mm")
+                inputMethodHints: Qt.ImhDigitsOnly
+                inputMask: "00:00;_"
+                horizontalAlignment: TextInput.AlignHCenter
+                font.pixelSize: Theme.fontSizeExtraLarge
+
+                onEditingFinished: {
+                    var values = text.split(":")
+                    if (values.length === 2) {
+                        dateTimeSettings.setTime(parseInt(values[0]), parseInt(values[1]))
+                    }
                 }
             }
         }
+    }
 
-        Button {
-            width: parent.width
-            text: qsTr("Next")
-            primary: true
-            onClicked: {
-                if (securityCodeSettings.set) {
-                    root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
-                } else {
-                    root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
-                }
+    Button {
+        id: nextButton
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            margins: Theme.itemSpacingLarge
+        }
+        text: qsTr("Next")
+        primary: true
+        onClicked: {
+            if (securityCodeSettings.set) {
+                root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
+            } else {
+                root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
             }
         }
     }
