@@ -43,6 +43,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Date")
+        showBackButton: true
     }
 
     DateTimeSettings {
@@ -60,9 +61,46 @@ Page {
             font.pixelSize: Theme.fontSizeMedium
         }
 
+        Row {
+            width: parent.width
+            height: Theme.itemHeightMedium
+            spacing: Theme.itemSpacingSmall
+
+            Button {
+                width: Theme.itemHeightMedium
+                height: Theme.itemHeightMedium
+                text: "<"
+                onClicked: {
+                    var d = new Date(datePicker.selectedDate)
+                    datePicker.selectedDate = new Date(d.setMonth(d.getMonth() - 1))
+                }
+            }
+
+            Label {
+                width: parent.width - Theme.itemHeightMedium * 2 - Theme.itemSpacingSmall * 2
+                height: Theme.itemHeightMedium
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: Qt.formatDate(datePicker.selectedDate, "MMMM yyyy")
+                font.pixelSize: Theme.fontSizeLarge
+            }
+
+            Button {
+                width: Theme.itemHeightMedium
+                height: Theme.itemHeightMedium
+                text: ">"
+                onClicked: {
+                    var d = new Date(datePicker.selectedDate)
+                    datePicker.selectedDate = new Date(d.setMonth(d.getMonth() + 1))
+                }
+            }
+        }
+
         DatePicker {
             id: datePicker
             width: parent.width
+            showBackButton: false
+            showForwardButton: false
             onDateSelect: function(date) {
                 dateTimeSettings.setDate(date)
             }
