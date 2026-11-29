@@ -181,4 +181,65 @@
         <translation>Weiter</translation>
     </message>
 </context>
+<context>
+    <name>SetupTimezonePage</name>
+    <message>
+        <source>Time zone</source>
+        <translation>Zeitzone</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Automatische Zeitzonenaktualisierung</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Aktiviert</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Deaktiviert</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Aktuelle Zeitzone</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Zeitzone suchen</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Weiter</translation>
+    </message>
+</context>
+<context>
+    <name>SetupDatePage</name>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Set date</source>
+        <translation>Datum einstellen</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Weiter</translation>
+    </message>
+</context>
+<context>
+    <name>SetupTimePage</name>
+    <message>
+        <source>Time</source>
+        <translation>Uhrzeit</translation>
+    </message>
+    <message>
+        <source>Set time</source>
+        <translation>Uhrzeit einstellen</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Weiter</translation>
+    </message>
+</context>
 </TS>

@@ -181,4 +181,65 @@
         <translation>Volgende</translation>
     </message>
 </context>
+<context>
+    <name>SetupTimezonePage</name>
+    <message>
+        <source>Time zone</source>
+        <translation>Tijdzone</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Automatische tijdzone-update</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Ingeschakeld</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Uitgeschakeld</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Huidige tijdzone</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Tijdzone zoeken</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Volgende</translation>
+    </message>
+</context>
+<context>
+    <name>SetupDatePage</name>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Set date</source>
+        <translation>Datum instellen</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Volgende</translation>
+    </message>
+</context>
+<context>
+    <name>SetupTimePage</name>
+    <message>
+        <source>Time</source>
+        <translation>Tijd</translation>
+    </message>
+    <message>
+        <source>Set time</source>
+        <translation>Tijd instellen</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Volgende</translation>
+    </message>
+</context>
 </TS>

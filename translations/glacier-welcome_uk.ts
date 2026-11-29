@@ -181,4 +181,65 @@
         <translation>Далі</translation>
     </message>
 </context>
+<context>
+    <name>SetupTimezonePage</name>
+    <message>
+        <source>Time zone</source>
+        <translation>Часовий пояс</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Автоматичне оновлення часового поясу</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Увімкнено</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Вимкнено</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Поточний часовий пояс</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Пошук часового поясу</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далі</translation>
+    </message>
+</context>
+<context>
+    <name>SetupDatePage</name>
+    <message>
+        <source>Date</source>
+        <translation>Дата</translation>
+    </message>
+    <message>
+        <source>Set date</source>
+        <translation>Встановіть дату</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далі</translation>
+    </message>
+</context>
+<context>
+    <name>SetupTimePage</name>
+    <message>
+        <source>Time</source>
+        <translation>Час</translation>
+    </message>
+    <message>
+        <source>Set time</source>
+        <translation>Встановіть час</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Далі</translation>
+    </message>
+</context>
 </TS>

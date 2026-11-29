@@ -181,4 +181,65 @@
         <translation>İleri</translation>
     </message>
 </context>
+<context>
+    <name>SetupTimezonePage</name>
+    <message>
+        <source>Time zone</source>
+        <translation>Saat dilimi</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>Otomatik saat dilimi güncellemesi</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>Etkin</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>Devre dışı</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>Geçerli saat dilimi</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>Saat dilimi ara</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>İleri</translation>
+    </message>
+</context>
+<context>
+    <name>SetupDatePage</name>
+    <message>
+        <source>Date</source>
+        <translation>Tarih</translation>
+    </message>
+    <message>
+        <source>Set date</source>
+        <translation>Tarihi ayarla</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>İleri</translation>
+    </message>
+</context>
+<context>
+    <name>SetupTimePage</name>
+    <message>
+        <source>Time</source>
+        <translation>Saat</translation>
+    </message>
+    <message>
+        <source>Set time</source>
+        <translation>Saati ayarla</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>İleri</translation>
+    </message>
+</context>
 </TS>

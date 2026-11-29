@@ -292,7 +292,7 @@ Page {
                 root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
             }
         } else {
-            root.pageStack.replace(Qt.resolvedUrl("DateTimePage.qml"))
+            root.pageStack.replace(Qt.resolvedUrl("SetupTimezonePage.qml"))
         }
     }
 }

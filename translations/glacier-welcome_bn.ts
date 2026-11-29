@@ -181,4 +181,65 @@
         <translation>পরবর্তী</translation>
     </message>
 </context>
+<context>
+    <name>SetupTimezonePage</name>
+    <message>
+        <source>Time zone</source>
+        <translation>সময় অঞ্চল</translation>
+    </message>
+    <message>
+        <source>Automatic time zone update</source>
+        <translation>স্বয়ংক্রিয় সময় অঞ্চল আপডেট</translation>
+    </message>
+    <message>
+        <source>Enabled</source>
+        <translation>সক্রিয়</translation>
+    </message>
+    <message>
+        <source>Disabled</source>
+        <translation>নিষ্ক্রিয়</translation>
+    </message>
+    <message>
+        <source>Current time zone</source>
+        <translation>বর্তমান সময় অঞ্চল</translation>
+    </message>
+    <message>
+        <source>Search time zone</source>
+        <translation>সময় অঞ্চল খুঁজুন</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>পরবর্তী</translation>
+    </message>
+</context>
+<context>
+    <name>SetupDatePage</name>
+    <message>
+        <source>Date</source>
+        <translation>তারিখ</translation>
+    </message>
+    <message>
+        <source>Set date</source>
+        <translation>তারিখ সেট করুন</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>পরবর্তী</translation>
+    </message>
+</context>
+<context>
+    <name>SetupTimePage</name>
+    <message>
+        <source>Time</source>
+        <translation>সময়</translation>
+    </message>
+    <message>
+        <source>Set time</source>
+        <translation>সময় সেট করুন</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>পরবর্তী</translation>
+    </message>
+</context>
 </TS>
