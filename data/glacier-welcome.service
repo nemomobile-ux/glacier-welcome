@@ -1,14 +1,16 @@
 [Unit]
-Description=Device Encryption Setup Wizard
-Before=lightdm.service
+Description=Glacier first-time setup wizard
+ConditionPathExists=!/etc/glacier/setup.done
+Before=lipstick.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
+User=root
 EnvironmentFile=-/var/lib/environment/compositor/*.conf
 ExecStartPre=/usr/bin/glacier-welcome $LIPSTICK_OPTIONS
-ExecStart=/bin/echo Device Setup Wizard Done
+ExecStart=/bin/true
 Restart=no
 
 [Install]
-RequiredBy=lightdm.service
+WantedBy=graphical.target

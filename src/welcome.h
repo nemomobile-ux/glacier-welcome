@@ -43,6 +43,7 @@ public:
     Q_INVOKABLE void startWelcome();
     Q_INVOKABLE void endWelcome();
     Q_INVOKABLE void setLanguage(const QString& localeName);
+    Q_INVOKABLE void markSetupDone();
 
 private:
     QDBusInterface* m_mceDbus;

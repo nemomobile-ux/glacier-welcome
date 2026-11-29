@@ -57,7 +57,10 @@ Page {
 
     Button{
         text: qsTr("Ok")
-        onClicked: Qt.quit()
+        onClicked: {
+            welcome.markSetupDone()
+            Qt.quit()
+        }
         anchors{
             top: endLabel.bottom
             topMargin: Theme.itemSpacingMedium
