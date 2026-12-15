@@ -108,7 +108,7 @@ private slots:
         QFETCH(bool, valid);
         QCOMPARE(AccountRules::isValidName(name), valid);
         if (!valid) {
-            QCOMPARE(m_helper->createAccount(name, Password, false), QString("invalid-name"));
+            QCOMPARE(m_helper->createAccount(name, Password), QString("invalid-name"));
             QVERIFY(m_runner->commands.isEmpty());
         }
     }
@@ -131,7 +131,7 @@ private slots:
         QFETCH(bool, valid);
         QCOMPARE(AccountRules::isValidPassword(password), valid);
         if (!valid) {
-            QCOMPARE(m_helper->createAccount("jana", password, false), QString("invalid-password"));
+            QCOMPARE(m_helper->createAccount("jana", password), QString("invalid-password"));
             QVERIFY(m_runner->commands.isEmpty());
         }
     }
@@ -139,29 +139,29 @@ private slots:
     void createAccount()
     {
         QVERIFY(m_helper->accountNeeded());
-        QCOMPARE(m_helper->createAccount("jana", Password, false), QString());
+        QCOMPARE(m_helper->createAccount("jana", Password), QString());
         QCOMPARE(m_runner->commands,
             QStringList({ "useradd --create-home --shell /bin/bash --groups wheel,video,users jana", "chpasswd" }));
         QCOMPARE(m_runner->input, QByteArray("jana:correct horse\n"));
         QCOMPARE(read(autologinPath()), QByteArray(Autologin).replace("nemo", "jana"));
         QVERIFY(m_helper->restartNeeded());
         QVERIFY(!m_helper->accountNeeded());
-        QCOMPARE(m_helper->createAccount("petr", Password, false), QString("no-default-account"));
+        QCOMPARE(m_helper->createAccount("petr", Password), QString("no-default-account"));
     }
 
     void createAccountRefused()
     {
-        QCOMPARE(m_helper->createAccount("root", Password, false), QString("name-taken"));
-        QCOMPARE(m_helper->createAccount("nemo", Password, false), QString("name-taken"));
-        QCOMPARE(m_helper->createAccount("video", Password, false), QString("name-taken"));
+        QCOMPARE(m_helper->createAccount("root", Password), QString("name-taken"));
+        QCOMPARE(m_helper->createAccount("nemo", Password), QString("name-taken"));
+        QCOMPARE(m_helper->createAccount("video", Password), QString("name-taken"));
         QVERIFY(QDir().mkpath(path("/home/jana")));
-        QCOMPARE(m_helper->createAccount("jana", Password, false), QString("name-taken"));
+        QCOMPARE(m_helper->createAccount("jana", Password), QString("name-taken"));
 
         m_runner->defaultGroups = "nemo users\n";
-        QCOMPARE(m_helper->createAccount("petr", Password, false), QString("no-groups"));
+        QCOMPARE(m_helper->createAccount("petr", Password), QString("no-groups"));
 
         write(autologinPath(), "[Service]\nExecStart=/usr/bin/something-else\n");
-        QCOMPARE(m_helper->createAccount("petr", Password, false), QString("no-default-account"));
+        QCOMPARE(m_helper->createAccount("petr", Password), QString("no-default-account"));
         QVERIFY(m_runner->commands.isEmpty());
     }
 
@@ -180,7 +180,7 @@ private slots:
         QFETCH(QString, error);
         QFETCH(bool, undone);
         m_runner->results[program] = { 1, QByteArray() };
-        QCOMPARE(m_helper->createAccount("jana", Password, false), error);
+        QCOMPARE(m_helper->createAccount("jana", Password), error);
         QCOMPARE(m_runner->commands.last() == "userdel --remove jana", undone);
         // The default account still logs in
         QCOMPARE(m_runner->accounts, QStringList({ "root", "nemo" }));
@@ -194,39 +194,71 @@ private slots:
         // A file in place of the directory
         QVERIFY(QDir().mkpath(path("/var/lib")));
         write(path("/var/lib/glacier-welcome"), "");
-        QCOMPARE(m_helper->createAccount("jana", Password, false), QString("write-failed"));
+        QCOMPARE(m_helper->createAccount("jana", Password), QString("write-failed"));
         QCOMPARE(m_runner->accounts, QStringList({ "root", "nemo" }));
         QCOMPARE(read(autologinPath()), Autologin);
     }
 
     void removeDefaultAccount_data()
     {
-        QTest::addColumn<bool>("removeFiles");
-        QTest::addColumn<QString>("command");
-        QTest::newRow("keep files") << false << "userdel nemo";
-        QTest::newRow("remove files") << true << "userdel --remove nemo";
+        QTest::addColumn<int>("sudoExitCode");
+        QTest::addColumn<QByteArray>("sudoOutput");
+        QTest::addColumn<bool>("rootLocked");
+        QTest::newRow("sudo works") << 0 << QByteArray("0\n") << true;
+        QTest::newRow("sudo asks for the password of root") << 1 << QByteArray() << false;
+        QTest::newRow("sudo gives another user") << 0 << QByteArray("1002\n") << false;
+        QTest::newRow("no sudo") << -1 << QByteArray() << false;
     }
 
     void removeDefaultAccount()
     {
-        QFETCH(bool, removeFiles);
-        QFETCH(QString, command);
-        QCOMPARE(m_helper->createAccount("jana", Password, removeFiles), QString());
+        QFETCH(int, sudoExitCode);
+        QFETCH(QByteArray, sudoOutput);
+        QFETCH(bool, rootLocked);
+        m_runner->sudo = { sudoExitCode, sudoOutput };
+        QCOMPARE(m_helper->createAccount("jana", Password), QString());
+        QCOMPARE(m_runner->sudoArguments.join(' '), QString("--user jana -- sudo --reset-timestamp --stdin --prompt= id -u"));
+        QCOMPARE(m_runner->sudoInput, QByteArray("correct horse\n"));
+        // Nothing is locked before the new account has logged in
+        QVERIFY(!m_runner->commands.contains("passwd --lock root"));
         QCOMPARE(m_helper->finishSetup(), QString());
         m_runner->commands.clear();
 
         QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString());
-        // The fake userdel leaves the directory, so it must go to root
-        const QString home = path("/home/nemo");
-        QCOMPARE(m_runner->commands, QStringList({ command, "chown root:root " + home, "chmod 700 " + home }));
+        // The fake userdel leaves the directory, so the helper must delete it
+        QStringList expected = { "userdel --remove nemo", "rm --recursive --force --one-file-system " + path("/home/nemo") };
+        if (rootLocked) {
+            expected << "passwd --lock root";
+        }
+        QCOMPARE(m_runner->commands, expected);
         QCOMPARE(m_runner->accounts, QStringList({ "root", "jana" }));
         QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("nothing-pending"));
+    }
+
+    void removeDefaultAccountTriesAgain_data()
+    {
+        QTest::addColumn<QString>("program");
+        QTest::addColumn<QString>("error");
+        QTest::newRow("files") << "rm" << "files-failed";
+        QTest::newRow("root") << "passwd" << "root-failed";
+    }
+
+    void removeDefaultAccountTriesAgain()
+    {
+        QFETCH(QString, program);
+        QFETCH(QString, error);
+        QCOMPARE(m_helper->createAccount("jana", Password), QString());
+        m_runner->results[program] = { 1, QByteArray() };
+        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), error);
+        m_runner->results.clear();
+        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString());
+        QCOMPARE(m_runner->commands.last(), QString("passwd --lock root"));
     }
 
     void removeDefaultAccountRefused()
     {
         QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("nothing-pending"));
-        QCOMPARE(m_helper->createAccount("jana", Password, true), QString());
+        QCOMPARE(m_helper->createAccount("jana", Password), QString());
         m_runner->commands.clear();
 
         QCOMPARE(m_helper->removeDefaultAccount(1001), QString("wrong-caller"));
@@ -245,7 +277,7 @@ private slots:
 
     void removeDefaultAccountFails()
     {
-        QCOMPARE(m_helper->createAccount("jana", Password, true), QString());
+        QCOMPARE(m_helper->createAccount("jana", Password), QString());
         m_runner->results["userdel"] = { 8, QByteArray() };
         QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("account-failed"));
         // The next login tries again
@@ -327,7 +359,7 @@ private slots:
         QCOMPARE(m_helper->finishSetup(), QString());
         QVERIFY(m_helper->setupDone());
         QVERIFY(!m_helper->accountNeeded());
-        QCOMPARE(m_helper->createAccount("jana", Password, false), QString("setup-done"));
+        QCOMPARE(m_helper->createAccount("jana", Password), QString("setup-done"));
         QCOMPARE(m_helper->expandStorage(), QString("setup-done"));
         QCOMPARE(m_helper->restart(), QString("no-restart-needed"));
         QVERIFY(m_runner->commands.isEmpty());
@@ -335,7 +367,7 @@ private slots:
 
     void restart()
     {
-        QCOMPARE(m_helper->createAccount("jana", Password, false), QString());
+        QCOMPARE(m_helper->createAccount("jana", Password), QString());
         QCOMPARE(m_helper->finishSetup(), QString());
         QCOMPARE(m_helper->restart(), QString());
         QCOMPARE(m_runner->commands.last(), QString("systemctl reboot"));

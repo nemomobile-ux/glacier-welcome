@@ -56,10 +56,10 @@ void SetupClient::expandStorage()
     });
 }
 
-void SetupClient::createAccount(const QString& name, const QString& password, bool removeFiles)
+void SetupClient::createAccount(const QString& name, const QString& password)
 {
     setBusy(true);
-    QDBusPendingCallWatcher* watcher = call(QStringLiteral("CreateAccount"), { name, password, removeFiles });
+    QDBusPendingCallWatcher* watcher = call(QStringLiteral("CreateAccount"), { name, password });
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher* finished) {
         finished->deleteLater();
         setBusy(false);

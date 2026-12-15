@@ -71,7 +71,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("Create your own account. It replaces the default account \"nemo\", which is deleted "
-                           + "after the restart, when you log in for the first time.")
+                           + "with all its files after the restart, when you log in for the first time.")
             }
 
             TextField {
@@ -111,33 +111,6 @@ Page {
                 visible: text !== ""
             }
 
-            Item {
-                width: parent.width
-                height: Math.max(removeFilesLabel.height, removeFilesBox.height)
-
-                Label {
-                    id: removeFilesLabel
-                    anchors {
-                        left: parent.left
-                        right: removeFilesBox.left
-                        rightMargin: Theme.itemSpacingSmall
-                        verticalCenter: parent.verticalCenter
-                    }
-                    wrapMode: Text.Wrap
-                    font.pixelSize: Theme.fontSizeSmall
-                    text: qsTr("Also delete the files of \"nemo\"")
-                }
-
-                CheckBox {
-                    id: removeFilesBox
-                    anchors {
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
-                    }
-                    enabled: !setupClient.busy
-                }
-            }
-
             Spinner {
                 anchors.horizontalCenter: parent.horizontalCenter
                 visible: setupClient.busy
@@ -162,7 +135,7 @@ Page {
             primary: true
             enabled: !setupClient.busy && accountPage.nameValid && accountPage.passwordValid
                      && accountPage.passwordsMatch
-            onClicked: setupClient.createAccount(nameField.text, passwordField.text, removeFilesBox.checked)
+            onClicked: setupClient.createAccount(nameField.text, passwordField.text)
         }
 
         Button {

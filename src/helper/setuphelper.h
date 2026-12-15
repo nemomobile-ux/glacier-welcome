@@ -27,7 +27,8 @@ struct StorageInfo {
  *
  * The default account runs the wizard, so it cannot be removed at once. createAccount() adds the new account and
  * switches the autologin. The session of the new account calls removeDefaultAccount() after the restart, when lipstick
- * runs. Until then the default account keeps its login.
+ * runs. Until then the default account keeps its login. The password of root is locked in the same step, but only when
+ * createAccount() has proved that the new account can use sudo with its own password.
  */
 class SetupHelper {
 public:
@@ -40,7 +41,7 @@ public:
     StorageInfo storageInfo();
 
     QString expandStorage();
-    QString createAccount(const QString& name, const QString& password, bool removeFiles);
+    QString createAccount(const QString& name, const QString& password);
     QString finishSetup();
     QString removeDefaultAccount(uint callerUid);
     QString restart();
@@ -51,7 +52,8 @@ private:
     QString autologinAccount() const;
     bool setAutologinAccount(const QString& name);
     bool writeFile(const QString& path, const QByteArray& content) const;
-    QString pendingAccount(bool* removeFiles = nullptr) const;
+    QString pendingAccount(bool* sudoWorks = nullptr) const;
+    bool sudoWorks(const QString& name, const QString& password);
     void undoCreateAccount(const QString& name);
 
     CommandRunner* m_runner;

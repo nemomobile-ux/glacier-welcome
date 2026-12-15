@@ -42,9 +42,9 @@ QString HelperService::ExpandStorage()
     return error;
 }
 
-QString HelperService::CreateAccount(const QString& name, const QString& password, bool removeFiles)
+QString HelperService::CreateAccount(const QString& name, const QString& password)
 {
-    const QString error = m_helper->createAccount(name, password, removeFiles);
+    const QString error = m_helper->createAccount(name, password);
     qInfo() << "Create account:" << error;
     m_idleTimer.start();
     return error;

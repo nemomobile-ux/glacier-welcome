@@ -33,7 +33,7 @@ public:
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void expandStorage();
-    Q_INVOKABLE void createAccount(const QString& name, const QString& password, bool removeFiles);
+    Q_INVOKABLE void createAccount(const QString& name, const QString& password);
     Q_INVOKABLE void finishSetup();
     Q_INVOKABLE void restart();
 

@@ -23,8 +23,6 @@ const qint64 MinimumFreeSize = 64 * 1024 * 1024;
 
 // Programs, found in the PATH that systemd sets for the service
 const QString Btrfs = QStringLiteral("btrfs");
-const QString Chmod = QStringLiteral("chmod");
-const QString Chown = QStringLiteral("chown");
 const QString Chpasswd = QStringLiteral("chpasswd");
 const QString Findmnt = QStringLiteral("findmnt");
 const QString Getent = QStringLiteral("getent");
@@ -34,6 +32,8 @@ const QString Lsblk = QStringLiteral("lsblk");
 const QString Passwd = QStringLiteral("passwd");
 const QString Pgrep = QStringLiteral("pgrep");
 const QString Resize2fs = QStringLiteral("resize2fs");
+const QString Rm = QStringLiteral("rm");
+const QString Runuser = QStringLiteral("runuser");
 const QString Systemctl = QStringLiteral("systemctl");
 const QString Useradd = QStringLiteral("useradd");
 const QString Userdel = QStringLiteral("userdel");
@@ -163,7 +163,7 @@ QString SetupHelper::expandStorage()
     return QString();
 }
 
-QString SetupHelper::createAccount(const QString& name, const QString& password, bool removeFiles)
+QString SetupHelper::createAccount(const QString& name, const QString& password)
 {
     if (setupDone()) {
         return QStringLiteral("setup-done");
@@ -205,7 +205,7 @@ QString SetupHelper::createAccount(const QString& name, const QString& password,
 
     QJsonObject pending;
     pending.insert(QStringLiteral("account"), name);
-    pending.insert(QStringLiteral("removeFiles"), removeFiles);
+    pending.insert(QStringLiteral("sudoWorks"), sudoWorks(name, password));
     if (!writeFile(m_pendingAccountPath, QJsonDocument(pending).toJson()) || !setAutologinAccount(name)) {
         undoCreateAccount(name);
         return QStringLiteral("write-failed");
@@ -223,8 +223,8 @@ QString SetupHelper::finishSetup()
 
 QString SetupHelper::removeDefaultAccount(uint callerUid)
 {
-    bool removeFiles = false;
-    const QString account = pendingAccount(&removeFiles);
+    bool canUseSudo = false;
+    const QString account = pendingAccount(&canUseSudo);
     if (account.isEmpty()) {
         return QStringLiteral("nothing-pending");
     }
@@ -249,23 +249,25 @@ QString SetupHelper::removeDefaultAccount(uint callerUid)
             return QStringLiteral("account-in-use");
         }
 
-        QStringList arguments;
-        if (removeFiles) {
-            arguments << QStringLiteral("--remove");
-        }
-        arguments << DefaultAccount;
-        m_runner->run(Userdel, arguments);
+        m_runner->run(Userdel, { QStringLiteral("--remove"), DefaultAccount });
         // userdel also reports an error when it removed the account, but not its files
         if (accountExists(DefaultAccount)) {
             return QStringLiteral("account-failed");
         }
     }
 
-    // A later account can get the same UID; it must not get the files.
+    // A later account can get the same UID; it must not get files that userdel left.
     const QString home = m_homePath + DefaultAccount;
-    if (QFileInfo(home).isDir() && !QFileInfo(home).isSymLink()) {
-        m_runner->run(Chown, { QStringLiteral("root:root"), home });
-        m_runner->run(Chmod, { QStringLiteral("700"), home });
+    if (QFileInfo::exists(home)
+        && m_runner->run(Rm, { QStringLiteral("--recursive"), QStringLiteral("--force"), QStringLiteral("--one-file-system"), home }).exitCode != 0) {
+        return QStringLiteral("files-failed");
+    }
+
+    // Without a working sudo, the password of root is the only way to administrate the device.
+    if (!canUseSudo) {
+        qWarning() << "The new account can't use sudo: the password of root stays";
+    } else if (m_runner->run(Passwd, { QStringLiteral("--lock"), QStringLiteral("root") }).exitCode != 0) {
+        return QStringLiteral("root-failed");
     }
 
     QFile::remove(m_pendingAccountPath);
@@ -334,7 +336,7 @@ bool SetupHelper::writeFile(const QString& path, const QByteArray& content) cons
     return file.commit();
 }
 
-QString SetupHelper::pendingAccount(bool* removeFiles) const
+QString SetupHelper::pendingAccount(bool* sudoWorks) const
 {
     QFile file(m_pendingAccountPath);
     if (!file.open(QIODevice::ReadOnly)) {
@@ -345,10 +347,20 @@ QString SetupHelper::pendingAccount(bool* removeFiles) const
     if (!AccountRules::isValidName(account)) {
         return QString();
     }
-    if (removeFiles) {
-        *removeFiles = pending.value(QStringLiteral("removeFiles")).toBool(false);
+    if (sudoWorks) {
+        *sudoWorks = pending.value(QStringLiteral("sudoWorks")).toBool(false);
     }
     return account;
+}
+
+bool SetupHelper::sudoWorks(const QString& name, const QString& password)
+{
+    // openSUSE asks for the password of root by default (targetpw), so membership in wheel proves nothing: try it.
+    const CommandResult result = m_runner->run(Runuser,
+        { QStringLiteral("--user"), name, QStringLiteral("--"), QStringLiteral("sudo"), QStringLiteral("--reset-timestamp"),
+            QStringLiteral("--stdin"), QStringLiteral("--prompt="), QStringLiteral("id"), QStringLiteral("-u") },
+        password.toUtf8() + '\n');
+    return result.exitCode == 0 && result.output.trimmed() == "0";
 }
 
 void SetupHelper::undoCreateAccount(const QString& name)

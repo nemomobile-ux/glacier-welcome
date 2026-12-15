@@ -23,7 +23,7 @@ public:
 public slots:
     Q_SCRIPTABLE QVariantMap Status();
     Q_SCRIPTABLE QString ExpandStorage();
-    Q_SCRIPTABLE QString CreateAccount(const QString& name, const QString& password, bool removeFiles);
+    Q_SCRIPTABLE QString CreateAccount(const QString& name, const QString& password);
     Q_SCRIPTABLE QString FinishSetup();
     Q_SCRIPTABLE QString RemoveDefaultAccount();
     Q_SCRIPTABLE QString Restart();

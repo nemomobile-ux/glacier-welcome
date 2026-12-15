@@ -22,6 +22,9 @@ public:
     QByteArray mounts;
     QByteArray blocks;
     bool defaultAccountRuns = false;
+    CommandResult sudo = { 0, "0\n" };
+    QByteArray sudoInput;
+    QStringList sudoArguments;
     QMap<QString, CommandResult> results; // the result of a changing command, by program; the default is success
 
     CommandResult run(const QString& program, const QStringList& arguments, const QByteArray& data) override
@@ -36,11 +39,16 @@ public:
         if (program == "id") {
             return { 0, defaultGroups };
         }
-        if (program == "passwd") {
+        if (program == "passwd" && arguments.value(0) == "--status") {
             return { 0, passwordStatus };
         }
         if (program == "pgrep") {
             return { defaultAccountRuns ? 0 : 1, QByteArray() };
+        }
+        if (program == "runuser") {
+            sudoArguments = arguments;
+            sudoInput = data;
+            return sudo;
         }
         if (program == "findmnt") {
             return { 0, mounts };
