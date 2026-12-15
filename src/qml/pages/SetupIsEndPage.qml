@@ -52,19 +52,52 @@ Page {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         font.pixelSize: Theme.fontSizeLarge
-        text: qsTr("Your device is ready to work")
+        text: setupClient.restartNeeded ? qsTr("Restart the device to log in with your new account.")
+                                        : qsTr("Your device is ready to work")
     }
 
     Button{
-        text: qsTr("Ok")
-        onClicked: {
-            welcome.markSetupDone()
-            Qt.quit()
-        }
+        id: endButton
+        text: setupClient.restartNeeded ? qsTr("Restart") : qsTr("Ok")
+        enabled: !setupClient.busy
+        onClicked: setupClient.finishSetup()
         anchors{
             top: endLabel.bottom
             topMargin: Theme.itemSpacingMedium
             horizontalCenter: parent.horizontalCenter
+        }
+    }
+
+    Label {
+        id: errorLabel
+        width: endLabel.width
+        anchors {
+            top: endButton.bottom
+            topMargin: Theme.itemSpacingMedium
+            horizontalCenter: parent.horizontalCenter
+        }
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        font.pixelSize: Theme.fontSizeSmall
+    }
+
+    Connections {
+        target: setupClient
+
+        function onSetupFinished(error) {
+            if (error !== "") {
+                // The wizard starts again at the next login.
+                console.warn("Cannot finish the setup:", error)
+                Qt.quit()
+            } else if (setupClient.restartNeeded) {
+                setupClient.restart()
+            } else {
+                Qt.quit()
+            }
+        }
+
+        function onRestartFailed(error) {
+            errorLabel.text = qsTr("The device can't restart. Turn it off and on again.")
         }
     }
 }

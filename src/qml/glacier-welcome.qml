@@ -46,5 +46,26 @@ ApplicationWindow {
         id: welcome
     }
 
+    SetupClient {
+        id: setupClient
+    }
+
     initialPage: WelcomePage{}
+
+    // The last steps depend on the device, so each step is shown only when it is needed.
+    function showStoragePage() {
+        if (setupClient.canExpand) {
+            root.pageStack.replace(Qt.resolvedUrl("pages/StoragePage.qml"))
+        } else {
+            showAccountPage()
+        }
+    }
+
+    function showAccountPage() {
+        if (setupClient.accountNeeded) {
+            root.pageStack.replace(Qt.resolvedUrl("pages/AccountPage.qml"))
+        } else {
+            root.pageStack.replace(Qt.resolvedUrl("pages/SetupIsEndPage.qml"))
+        }
+    }
 }

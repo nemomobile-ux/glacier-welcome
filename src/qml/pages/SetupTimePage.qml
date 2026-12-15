@@ -107,7 +107,7 @@ Page {
         primary: true
         onClicked: {
             if (securityCodeSettings.set) {
-                root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
+                root.showStoragePage()
             } else {
                 root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
             }

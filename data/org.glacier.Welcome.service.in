@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.glacier.Welcome
+Exec=@CMAKE_INSTALL_FULL_LIBEXECDIR@/glacier-welcome-helper
+User=root
+SystemdService=glacier-welcome-helper.service

@@ -1,16 +1,12 @@
 [Unit]
 Description=Glacier first-time setup wizard
 ConditionPathExists=!/etc/glacier/setup.done
-Before=lipstick.service
+ConditionUser=!@system
+PartOf=graphical-session.target
+After=lipstick.service
 
 [Service]
-Type=oneshot
-RemainAfterExit=yes
-User=root
-EnvironmentFile=-/var/lib/environment/compositor/*.conf
-ExecStartPre=/usr/bin/glacier-welcome $LIPSTICK_OPTIONS
-ExecStart=/bin/true
-Restart=no
+ExecStart=/usr/bin/glacier-welcome
 
 [Install]
-WantedBy=graphical.target
+WantedBy=glacier-session.target

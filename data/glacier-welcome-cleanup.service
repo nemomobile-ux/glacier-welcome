@@ -1,0 +1,12 @@
+[Unit]
+Description=Remove the default account after the first login with the new account
+ConditionPathExists=/var/lib/glacier-welcome/pending-account
+ConditionUser=!@system
+After=lipstick.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/busctl --system --timeout=300 call org.glacier.Welcome /org/glacier/Welcome org.glacier.Welcome RemoveDefaultAccount
+
+[Install]
+WantedBy=glacier-session.target

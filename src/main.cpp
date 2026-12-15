@@ -33,6 +33,7 @@
 #include <QQuickWindow>
 #include <QtQml>
 
+#include "setupclient.h"
 #include "timezonesmodel.h"
 #include "welcome.h"
 #include <glacierapp.h>
@@ -44,6 +45,7 @@ int main(int argc, char* argv[])
 
     qmlRegisterType<Welcome>("org.glacier.welcome", 1, 0, "GlacierWelcome");
     qmlRegisterType<TimeZonesModel>("org.glacier.welcome", 1, 0, "TimeZonesModel");
+    qmlRegisterType<SetupClient>("org.glacier.welcome", 1, 0, "SetupClient");
 
     QQuickWindow* window = GlacierApp::showWindow();
     window->setTitle(QObject::tr("Welcome"));

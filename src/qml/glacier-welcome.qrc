@@ -9,6 +9,8 @@
         <file>pages/SetupTimePage.qml</file>
         <file>components/SayMeHello.qml</file>
         <file>pages/SetPasswordPage.qml</file>
+        <file>pages/StoragePage.qml</file>
+        <file>pages/AccountPage.qml</file>
         <file>pages/SetupIsEndPage.qml</file>
         <file>components/DeviceLockUI.qml</file>
         <file>components/NumPadButton.qml</file>
