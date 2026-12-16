@@ -19,6 +19,7 @@ public:
     QStringList groups = { "root", "nemo", "users", "wheel", "video" };
     QByteArray defaultGroups = "nemo wheel video users\n";
     QByteArray passwordStatus = "jana P 2026-12-15 0 99999 7 -1\n";
+    QByteArray synchronized = "no\n"; // the clock, over the network
     QByteArray mounts;
     QByteArray blocks;
     bool defaultAccountRuns = false;
@@ -33,14 +34,14 @@ public:
             const QStringList& names = arguments.value(0) == "group" ? groups : accounts;
             return { names.contains(arguments.value(1)) ? 0 : 2, QByteArray() };
         }
-        if (program == "id" && arguments.value(0) == "-u") {
-            return { 0, "1002\n" };
-        }
         if (program == "id") {
             return { 0, defaultGroups };
         }
         if (program == "passwd" && arguments.value(0) == "--status") {
             return { 0, passwordStatus };
+        }
+        if (program == "timedatectl" && arguments.value(0) == "show") {
+            return { 0, arguments.contains("--property=NTP") ? synchronized : QByteArray("UTC\n") };
         }
         if (program == "pgrep") {
             return { defaultAccountRuns ? 0 : 1, QByteArray() };

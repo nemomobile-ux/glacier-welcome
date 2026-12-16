@@ -40,6 +40,8 @@ import "../components"
 Page {
     id: setupIsEndPage
 
+    property bool failed: false
+
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Setup Complete")
@@ -52,15 +54,20 @@ Page {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         font.pixelSize: Theme.fontSizeLarge
-        text: setupClient.restartNeeded ? qsTr("Restart the device to log in with your new account.")
-                                        : qsTr("Your device is ready to work")
+        text: qsTr("Your device is ready to work")
     }
 
     Button{
         id: endButton
-        text: setupClient.restartNeeded ? qsTr("Restart") : qsTr("Ok")
-        enabled: !setupClient.busy
-        onClicked: setupClient.finishSetup()
+        text: qsTr("Ok")
+        enabled: !setupController.busy
+        onClicked: {
+            if (setupIsEndPage.failed) {
+                Qt.quit()
+            } else {
+                setupController.finishSetup()
+            }
+        }
         anchors{
             top: endLabel.bottom
             topMargin: Theme.itemSpacingMedium
@@ -82,22 +89,16 @@ Page {
     }
 
     Connections {
-        target: setupClient
+        target: setupController
 
         function onSetupFinished(error) {
-            if (error !== "") {
-                // The wizard starts again at the next login.
-                console.warn("Cannot finish the setup:", error)
+            if (error === "") {
                 Qt.quit()
-            } else if (setupClient.restartNeeded) {
-                setupClient.restart()
-            } else {
-                Qt.quit()
+                return
             }
-        }
-
-        function onRestartFailed(error) {
-            errorLabel.text = qsTr("The device can't restart. Turn it off and on again.")
+            setupIsEndPage.failed = true
+            errorLabel.text = qsTr("The setup can't be finished. The device works, and the setup starts again "
+                                   + "the next time you turn it on. (%1)").arg(error)
         }
     }
 }

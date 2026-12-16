@@ -4,8 +4,8 @@
  */
 
 #include "accountrules.h"
+#include "devicesetup.h"
 #include "fakerunner.h"
-#include "setuphelper.h"
 
 #include <QDir>
 #include <QFile>
@@ -15,7 +15,6 @@
 namespace {
 const QByteArray Autologin = "[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin nemo --noclear %I $TERM\n";
 const QString Password = "correct horse";
-const uint NewAccountUid = 1002;
 
 // One disk: an EFI partition, the root partition, and optionally a partition behind it
 QByteArray blockDevices(const QByteArray& diskSize, const QByteArray& lastPartition = QByteArray())
@@ -35,13 +34,13 @@ QByteArray rootMount(const QByteArray& source, const QByteArray& fileSystem)
 }
 }
 
-class TestSetupHelper : public QObject {
+class TestDeviceSetup : public QObject {
     Q_OBJECT
 
 private:
     QTemporaryDir* m_root = nullptr;
     FakeRunner* m_runner = nullptr;
-    SetupHelper* m_helper = nullptr;
+    DeviceSetup* m_setup = nullptr;
 
     QString path(const QString& name) const { return m_root->path() + name; }
     QString autologinPath() const { return path("/etc/systemd/system/getty@tty1.service.d/autologin.conf"); }
@@ -70,12 +69,12 @@ private slots:
         m_runner = new FakeRunner;
         m_runner->mounts = rootMount("/dev/mmcblk0p3", "ext4");
         m_runner->blocks = blockDevices("32000000000");
-        m_helper = new SetupHelper(m_runner, m_root->path());
+        m_setup = new DeviceSetup(m_runner, m_root->path());
     }
 
     void cleanup()
     {
-        delete m_helper;
+        delete m_setup;
         delete m_runner;
         delete m_root;
     }
@@ -108,7 +107,7 @@ private slots:
         QFETCH(bool, valid);
         QCOMPARE(AccountRules::isValidName(name), valid);
         if (!valid) {
-            QCOMPARE(m_helper->createAccount(name, Password), QString("invalid-name"));
+            QCOMPARE(m_setup->createAccount(name, Password), QString("invalid-name"));
             QVERIFY(m_runner->commands.isEmpty());
         }
     }
@@ -131,37 +130,37 @@ private slots:
         QFETCH(bool, valid);
         QCOMPARE(AccountRules::isValidPassword(password), valid);
         if (!valid) {
-            QCOMPARE(m_helper->createAccount("jana", password), QString("invalid-password"));
+            QCOMPARE(m_setup->createAccount("jana", password), QString("invalid-password"));
             QVERIFY(m_runner->commands.isEmpty());
         }
     }
 
     void createAccount()
     {
-        QVERIFY(m_helper->accountNeeded());
-        QCOMPARE(m_helper->createAccount("jana", Password), QString());
+        QVERIFY(m_setup->accountNeeded());
+        QCOMPARE(m_setup->createAccount("jana", Password), QString());
         QCOMPARE(m_runner->commands,
-            QStringList({ "useradd --create-home --shell /bin/bash --groups wheel,video,users jana", "chpasswd" }));
+            QStringList({ "useradd --create-home --shell /bin/bash --groups wheel,video,users jana", "chpasswd",
+                "systemctl daemon-reload", "passwd --lock root" }));
         QCOMPARE(m_runner->input, QByteArray("jana:correct horse\n"));
         QCOMPARE(read(autologinPath()), QByteArray(Autologin).replace("nemo", "jana"));
-        QVERIFY(m_helper->restartNeeded());
-        QVERIFY(!m_helper->accountNeeded());
-        QCOMPARE(m_helper->createAccount("petr", Password), QString("no-default-account"));
+        QVERIFY(!m_setup->accountNeeded());
+        QCOMPARE(m_setup->createAccount("petr", Password), QString("no-default-account"));
     }
 
     void createAccountRefused()
     {
-        QCOMPARE(m_helper->createAccount("root", Password), QString("name-taken"));
-        QCOMPARE(m_helper->createAccount("nemo", Password), QString("name-taken"));
-        QCOMPARE(m_helper->createAccount("video", Password), QString("name-taken"));
+        QCOMPARE(m_setup->createAccount("root", Password), QString("name-taken"));
+        QCOMPARE(m_setup->createAccount("nemo", Password), QString("name-taken"));
+        QCOMPARE(m_setup->createAccount("video", Password), QString("name-taken"));
         QVERIFY(QDir().mkpath(path("/home/jana")));
-        QCOMPARE(m_helper->createAccount("jana", Password), QString("name-taken"));
+        QCOMPARE(m_setup->createAccount("jana", Password), QString("name-taken"));
 
         m_runner->defaultGroups = "nemo users\n";
-        QCOMPARE(m_helper->createAccount("petr", Password), QString("no-groups"));
+        QCOMPARE(m_setup->createAccount("petr", Password), QString("no-groups"));
 
         write(autologinPath(), "[Service]\nExecStart=/usr/bin/something-else\n");
-        QCOMPARE(m_helper->createAccount("petr", Password), QString("no-default-account"));
+        QCOMPARE(m_setup->createAccount("petr", Password), QString("no-default-account"));
         QVERIFY(m_runner->commands.isEmpty());
     }
 
@@ -172,6 +171,7 @@ private slots:
         QTest::addColumn<bool>("undone");
         QTest::newRow("useradd") << "useradd" << "account-failed" << false;
         QTest::newRow("chpasswd") << "chpasswd" << "password-failed" << true;
+        QTest::newRow("systemctl") << "systemctl" << "write-failed" << true;
     }
 
     void createAccountFails()
@@ -180,26 +180,15 @@ private slots:
         QFETCH(QString, error);
         QFETCH(bool, undone);
         m_runner->results[program] = { 1, QByteArray() };
-        QCOMPARE(m_helper->createAccount("jana", Password), error);
+        QCOMPARE(m_setup->createAccount("jana", Password), error);
         QCOMPARE(m_runner->commands.last() == "userdel --remove jana", undone);
         // The default account still logs in
         QCOMPARE(m_runner->accounts, QStringList({ "root", "nemo" }));
         QCOMPARE(read(autologinPath()), Autologin);
-        QVERIFY(m_helper->accountNeeded());
-        QVERIFY(!m_helper->restartNeeded());
+        QVERIFY(m_setup->accountNeeded());
     }
 
-    void createAccountCannotWrite()
-    {
-        // A file in place of the directory
-        QVERIFY(QDir().mkpath(path("/var/lib")));
-        write(path("/var/lib/glacier-welcome"), "");
-        QCOMPARE(m_helper->createAccount("jana", Password), QString("write-failed"));
-        QCOMPARE(m_runner->accounts, QStringList({ "root", "nemo" }));
-        QCOMPARE(read(autologinPath()), Autologin);
-    }
-
-    void removeDefaultAccount_data()
+    void rootPassword_data()
     {
         QTest::addColumn<int>("sudoExitCode");
         QTest::addColumn<QByteArray>("sudoOutput");
@@ -210,86 +199,99 @@ private slots:
         QTest::newRow("no sudo") << -1 << QByteArray() << false;
     }
 
-    void removeDefaultAccount()
+    void rootPassword()
     {
         QFETCH(int, sudoExitCode);
         QFETCH(QByteArray, sudoOutput);
         QFETCH(bool, rootLocked);
         m_runner->sudo = { sudoExitCode, sudoOutput };
-        QCOMPARE(m_helper->createAccount("jana", Password), QString());
+        QCOMPARE(m_setup->createAccount("jana", Password), QString());
         QCOMPARE(m_runner->sudoArguments.join(' '), QString("--user jana -- sudo --reset-timestamp --stdin --prompt= id -u"));
         QCOMPARE(m_runner->sudoInput, QByteArray("correct horse\n"));
-        // Nothing is locked before the new account has logged in
-        QVERIFY(!m_runner->commands.contains("passwd --lock root"));
-        QCOMPARE(m_helper->finishSetup(), QString());
-        m_runner->commands.clear();
-
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString());
-        // The fake userdel leaves the directory, so the helper must delete it
-        QStringList expected = { "userdel --remove nemo", "rm --recursive --force --one-file-system " + path("/home/nemo") };
-        if (rootLocked) {
-            expected << "passwd --lock root";
-        }
-        QCOMPARE(m_runner->commands, expected);
-        QCOMPARE(m_runner->accounts, QStringList({ "root", "jana" }));
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("nothing-pending"));
+        QCOMPARE(m_runner->commands.contains("passwd --lock root"), rootLocked);
     }
 
-    void removeDefaultAccountTriesAgain_data()
+    void removeDefaultAccount()
+    {
+        QCOMPARE(m_setup->createAccount("jana", Password), QString());
+        m_runner->commands.clear();
+        QCOMPARE(m_setup->finishSetup(), QString());
+        // The fake userdel leaves the directory, so it must be deleted separately
+        QCOMPARE(m_runner->commands,
+            QStringList({ "userdel --remove nemo", "rm --recursive --force --one-file-system " + path("/home/nemo") }));
+        QCOMPARE(m_runner->accounts, QStringList({ "root", "jana" }));
+        QVERIFY(m_setup->setupDone());
+    }
+
+    void accountSkipped()
+    {
+        QCOMPARE(m_setup->finishSetup(), QString());
+        QVERIFY(m_runner->commands.isEmpty());
+        QVERIFY(m_setup->setupDone());
+    }
+
+    void removeDefaultAccountFails_data()
     {
         QTest::addColumn<QString>("program");
         QTest::addColumn<QString>("error");
+        QTest::newRow("userdel") << "userdel" << "account-failed";
         QTest::newRow("files") << "rm" << "files-failed";
-        QTest::newRow("root") << "passwd" << "root-failed";
-    }
-
-    void removeDefaultAccountTriesAgain()
-    {
-        QFETCH(QString, program);
-        QFETCH(QString, error);
-        QCOMPARE(m_helper->createAccount("jana", Password), QString());
-        m_runner->results[program] = { 1, QByteArray() };
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), error);
-        m_runner->results.clear();
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString());
-        QCOMPARE(m_runner->commands.last(), QString("passwd --lock root"));
-    }
-
-    void removeDefaultAccountRefused()
-    {
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("nothing-pending"));
-        QCOMPARE(m_helper->createAccount("jana", Password), QString());
-        m_runner->commands.clear();
-
-        QCOMPARE(m_helper->removeDefaultAccount(1001), QString("wrong-caller"));
-
-        m_runner->defaultAccountRuns = true;
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("account-in-use"));
-        m_runner->defaultAccountRuns = false;
-
-        m_runner->passwordStatus = "jana L 2026-12-15 0 99999 7 -1\n";
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("no-password"));
-
-        write(autologinPath(), Autologin);
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("not-switched"));
-        QVERIFY(m_runner->commands.isEmpty());
     }
 
     void removeDefaultAccountFails()
     {
-        QCOMPARE(m_helper->createAccount("jana", Password), QString());
-        m_runner->results["userdel"] = { 8, QByteArray() };
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("account-failed"));
-        // The next login tries again
+        QFETCH(QString, program);
+        QFETCH(QString, error);
+        QCOMPARE(m_setup->createAccount("jana", Password), QString());
+        m_runner->results[program] = { 8, QByteArray() };
+        QCOMPARE(m_setup->finishSetup(), error);
+        QVERIFY(!m_setup->setupDone());
+        // The next start of the wizard tries again
         m_runner->results.clear();
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString());
+        QCOMPARE(m_setup->finishSetup(), QString());
+        QVERIFY(m_setup->setupDone());
     }
 
-    void damagedPendingFile()
+    void removeDefaultAccountRefused()
     {
-        QVERIFY(QDir().mkpath(path("/var/lib/glacier-welcome")));
-        write(path("/var/lib/glacier-welcome/pending-account"), "{\"account\": \"-r\"}");
-        QCOMPARE(m_helper->removeDefaultAccount(NewAccountUid), QString("nothing-pending"));
+        QCOMPARE(m_setup->createAccount("jana", Password), QString());
+        m_runner->commands.clear();
+
+        m_runner->defaultAccountRuns = true;
+        QCOMPARE(m_setup->finishSetup(), QString("account-in-use"));
+        m_runner->defaultAccountRuns = false;
+
+        m_runner->passwordStatus = "jana L 2026-12-15 0 99999 7 -1\n";
+        QCOMPARE(m_setup->finishSetup(), QString("no-password"));
+        QVERIFY(m_runner->commands.isEmpty());
+        QVERIFY(!m_setup->setupDone());
+    }
+
+    void time()
+    {
+        const QString timedSettings = path("/var/lib/timed/shared_settings/settings.data");
+        m_runner->results["timedatectl"] = { 1, QByteArray() };
+        QCOMPARE(m_setup->setTimeZone("Nowhere"), QString("time-failed"));
+        QVERIFY(!QFile::exists(timedSettings));
+        m_runner->results.clear();
+        m_runner->commands.clear();
+
+        QCOMPARE(m_setup->setTimeZone("Europe/Prague"), QString());
+        QCOMPARE(read(timedSettings),
+            QByteArray("local_cellular = 0,\nmanual_zone =\n{\n  value = \"Europe/Prague\"\n} .\n"));
+        const QDateTime dateTime(QDate(2026, 12, 16), QTime(7, 5, 9));
+        QCOMPARE(m_setup->setDateTime(dateTime), QString());
+        QCOMPARE(m_setup->setDateTime(QDateTime()), QString("time-failed"));
+        QCOMPARE(m_runner->commands,
+            QStringList({ "timedatectl set-timezone -- Europe/Prague", "timedatectl set-time 2026-12-16 07:05:09" }));
+
+        // systemd does not set the time while it synchronizes the clock
+        m_runner->commands.clear();
+        m_runner->synchronized = "yes\n";
+        QCOMPARE(m_setup->setDateTime(dateTime), QString());
+        QCOMPARE(m_runner->commands,
+            QStringList({ "timedatectl set-ntp false", "timedatectl set-time 2026-12-16 07:05:09",
+                "timedatectl set-ntp true" }));
     }
 
     void storage_data()
@@ -319,72 +321,62 @@ private slots:
         QFETCH(bool, canExpand);
         m_runner->mounts = mounts;
         m_runner->blocks = blocks;
-        QCOMPARE(m_helper->storageInfo().canExpand, canExpand);
-        QCOMPARE(m_helper->expandStorage(), canExpand ? QString() : QString("cannot-expand"));
+        QCOMPARE(m_setup->storageInfo().canExpand, canExpand);
+        QCOMPARE(m_setup->expandStorage(), canExpand ? QString() : QString("cannot-expand"));
         QCOMPARE(m_runner->commands.isEmpty(), !canExpand);
     }
 
     void expandStorage()
     {
-        QCOMPARE(m_helper->expandStorage(), QString());
+        QCOMPARE(m_setup->expandStorage(), QString());
         QCOMPARE(m_runner->commands, QStringList({ "growpart /dev/mmcblk0 3", "resize2fs /dev/mmcblk0p3" }));
 
         m_runner->commands.clear();
         m_runner->mounts = rootMount("/dev/mmcblk0p3", "btrfs");
-        QCOMPARE(m_helper->expandStorage(), QString());
+        QCOMPARE(m_setup->expandStorage(), QString());
         QCOMPARE(m_runner->commands, QStringList({ "growpart /dev/mmcblk0 3", "btrfs filesystem resize max /" }));
     }
 
     void expandStorageFails()
     {
         m_runner->results["growpart"] = { 2, "FAILED: no" };
-        QCOMPARE(m_helper->expandStorage(), QString("partition-failed"));
+        QCOMPARE(m_setup->expandStorage(), QString("partition-failed"));
         QCOMPARE(m_runner->commands, QStringList({ "growpart /dev/mmcblk0 3" }));
 
         m_runner->results.clear();
         m_runner->results["resize2fs"] = { 1, QByteArray() };
-        QCOMPARE(m_helper->expandStorage(), QString("resize-failed"));
+        QCOMPARE(m_setup->expandStorage(), QString("resize-failed"));
 
         // The partition is expanded now, but the file system is not: a new try must still be possible
         m_runner->results.clear();
         m_runner->results["growpart"] = { 1, "NOCHANGE: partition 3 is size 1" };
         m_runner->blocks = blockDevices("4025000000");
-        QCOMPARE(m_helper->expandStorage(), QString());
-        QCOMPARE(m_helper->expandStorage(), QString("cannot-expand"));
+        QCOMPARE(m_setup->expandStorage(), QString());
+        QCOMPARE(m_setup->expandStorage(), QString("cannot-expand"));
     }
 
     void afterSetup()
     {
-        QCOMPARE(m_helper->restart(), QString("no-restart-needed"));
-        QCOMPARE(m_helper->finishSetup(), QString());
-        QVERIFY(m_helper->setupDone());
-        QVERIFY(!m_helper->accountNeeded());
-        QCOMPARE(m_helper->createAccount("jana", Password), QString("setup-done"));
-        QCOMPARE(m_helper->expandStorage(), QString("setup-done"));
-        QCOMPARE(m_helper->restart(), QString("no-restart-needed"));
+        QCOMPARE(m_setup->finishSetup(), QString());
+        QVERIFY(m_setup->setupDone());
+        QVERIFY(!m_setup->accountNeeded());
+        QCOMPARE(m_setup->createAccount("jana", Password), QString("setup-done"));
+        QCOMPARE(m_setup->expandStorage(), QString("setup-done"));
         QVERIFY(m_runner->commands.isEmpty());
-    }
-
-    void restart()
-    {
-        QCOMPARE(m_helper->createAccount("jana", Password), QString());
-        QCOMPARE(m_helper->finishSetup(), QString());
-        QCOMPARE(m_helper->restart(), QString());
-        QCOMPARE(m_runner->commands.last(), QString("systemctl reboot"));
     }
 
     void processRunner()
     {
         ProcessRunner runner;
-        const CommandResult cat = runner.run("cat", { }, "a:b\n");
+        const CommandResult cat = runner.run("cat", QStringList(), "a:b\n");
         QCOMPARE(cat.exitCode, 0);
         QCOMPARE(cat.output, QByteArray("a:b\n"));
         // No shell reads the arguments
         QCOMPARE(runner.run("echo", { "$HOME;", "`id`" }).output, QByteArray("$HOME; `id`\n"));
-        QCOMPARE(runner.run("false", { }).exitCode, 1);
-        QCOMPARE(runner.run("/does/not/exist", { }).exitCode, -1);
+        QCOMPARE(runner.run("false", QStringList()).exitCode, 1);
+        QCOMPARE(runner.run("/does/not/exist", QStringList()).exitCode, -1);
     }
 };
 
-QTEST_GUILESS_MAIN(TestSetupHelper)
-#include "tst_setuphelper.moc"
+QTEST_GUILESS_MAIN(TestDeviceSetup)
+#include "tst_devicesetup.moc"

@@ -36,7 +36,7 @@ Page {
             wrapMode: Text.Wrap
             font.pixelSize: Theme.fontSizeMedium
             text: qsTr("The system uses %1 GB, and %2 GB of the storage is not used.")
-                      .arg(storagePage.gigabytes(setupClient.rootSize)).arg(storagePage.gigabytes(setupClient.freeSize))
+                      .arg(storagePage.gigabytes(setupController.rootSize)).arg(storagePage.gigabytes(setupController.freeSize))
             visible: !storagePage.failed
         }
 
@@ -59,7 +59,7 @@ Page {
 
         Spinner {
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: setupClient.busy
+            visible: setupController.busy
             enabled: visible
         }
     }
@@ -77,24 +77,24 @@ Page {
             width: parent.width
             text: storagePage.failed ? qsTr("Try again") : qsTr("Expand")
             primary: true
-            enabled: !setupClient.busy
-            visible: setupClient.canExpand
+            enabled: !setupController.busy
+            visible: setupController.canExpand
             onClicked: {
                 storagePage.failed = false
-                setupClient.expandStorage()
+                setupController.expandStorage()
             }
         }
 
         Button {
             width: parent.width
             text: storagePage.failed ? qsTr("Next") : qsTr("Skip")
-            enabled: !setupClient.busy
+            enabled: !setupController.busy
             onClicked: root.showAccountPage()
         }
     }
 
     Connections {
-        target: setupClient
+        target: setupController
 
         function onStorageExpanded(error) {
             if (error === "") {

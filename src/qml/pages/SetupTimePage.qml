@@ -35,7 +35,6 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
-import org.nemomobile.systemsettings 1.0
 import org.nemomobile.devicelock 1.0
 
 Page {
@@ -44,10 +43,6 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Time")
-    }
-
-    DateTimeSettings {
-        id: dateTimeSettings
     }
 
     SecurityCodeSettings {
@@ -78,19 +73,16 @@ Page {
 
             TextField {
                 id: timeField
+                // Keeps the seconds of a clock that is right already
+                property string shownTime: ""
+                Component.onCompleted: shownTime = text
                 width: parent.width
                 text: Qt.formatDateTime(new Date(), "HH:mm")
                 inputMethodHints: Qt.ImhDigitsOnly
-                inputMask: "00:00;_"
+                inputMask: "99:99;_"
+                validator: RegularExpressionValidator { regularExpression: /([01][0-9]|2[0-3]):[0-5][0-9]/ }
                 horizontalAlignment: TextInput.AlignHCenter
                 font.pixelSize: Theme.fontSizeExtraLarge
-
-                onEditingFinished: {
-                    var values = text.split(":")
-                    if (values.length === 2) {
-                        dateTimeSettings.setTime(parseInt(values[0]), parseInt(values[1]))
-                    }
-                }
             }
         }
     }
@@ -105,7 +97,12 @@ Page {
         }
         text: qsTr("Next")
         primary: true
+        enabled: timeField.acceptableInput && !setupController.busy
         onClicked: {
+            var values = timeField.text.split(":")
+            if (timeField.text !== timeField.shownTime) {
+                setupController.setTime(parseInt(values[0], 10), parseInt(values[1], 10))
+            }
             if (securityCodeSettings.set) {
                 root.showStoragePage()
             } else {

@@ -39,7 +39,6 @@ import Connman 0.2
 import QOfono
 
 import org.nemomobile.devicelock 1.0
-import org.nemomobile.systemsettings 1.0
 
 Page {
     id: networkPage
@@ -61,10 +60,6 @@ Page {
 
     SecurityCodeSettings {
         id: securityCodeSettings
-    }
-
-    DateTimeSettings {
-        id: dateTimeSettings
     }
 
     OfonoManager {
@@ -284,7 +279,8 @@ Page {
 
     function nextPage() {
         var timeIsValid = new Date().getFullYear() >= 2024
-        var timezoneIsSet = dateTimeSettings.timezone !== ""
+        // UTC is the default of a new system, so the user has not chosen it
+        var timezoneIsSet = setupController.timeZone !== "" && setupController.timeZone !== "UTC"
         if (timeIsValid && timezoneIsSet) {
             if (securityCodeSettings.set) {
                 root.showStoragePage()

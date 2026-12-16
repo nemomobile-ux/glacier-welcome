@@ -12,8 +12,8 @@ import Nemo.Controls
 Page {
     id: accountPage
 
-    readonly property bool nameValid: setupClient.isValidName(nameField.text)
-    readonly property bool passwordValid: setupClient.isValidPassword(passwordField.text)
+    readonly property bool nameValid: setupController.isValidName(nameField.text)
+    readonly property bool passwordValid: setupController.isValidPassword(passwordField.text)
     readonly property bool passwordsMatch: passwordField.text === repeatField.text
     property string errorText: ""
 
@@ -44,6 +44,8 @@ Page {
         case "invalid-name":
         case "invalid-password":
             return qsTr("The user name or the password can't be used.")
+        case "password-failed":
+            return qsTr("The system does not accept this password. Choose another one.")
         default:
             return qsTr("The account can't be created. The default account still works. (%1)").arg(error)
         }
@@ -71,7 +73,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 text: qsTr("Create your own account. It replaces the default account \"nemo\", which is deleted "
-                           + "with all its files after the restart, when you log in for the first time.")
+                           + "with all its files at the end of the setup.")
             }
 
             TextField {
@@ -79,7 +81,7 @@ Page {
                 width: parent.width
                 placeholderText: qsTr("User name")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhLowercaseOnly
-                enabled: !setupClient.busy
+                enabled: !setupController.busy
                 onTextChanged: accountPage.errorText = ""
             }
 
@@ -89,7 +91,7 @@ Page {
                 placeholderText: qsTr("Password")
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                enabled: !setupClient.busy
+                enabled: !setupController.busy
                 onTextChanged: accountPage.errorText = ""
             }
 
@@ -99,7 +101,7 @@ Page {
                 placeholderText: qsTr("Repeat the password")
                 echoMode: TextInput.Password
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
-                enabled: !setupClient.busy
+                enabled: !setupController.busy
             }
 
             Label {
@@ -113,7 +115,7 @@ Page {
 
             Spinner {
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: setupClient.busy
+                visible: setupController.busy
                 enabled: visible
             }
         }
@@ -133,21 +135,21 @@ Page {
             width: parent.width
             text: qsTr("Create account")
             primary: true
-            enabled: !setupClient.busy && accountPage.nameValid && accountPage.passwordValid
+            enabled: !setupController.busy && accountPage.nameValid && accountPage.passwordValid
                      && accountPage.passwordsMatch
-            onClicked: setupClient.createAccount(nameField.text, passwordField.text)
+            onClicked: setupController.createAccount(nameField.text, passwordField.text)
         }
 
         Button {
             width: parent.width
             text: qsTr("Skip")
-            enabled: !setupClient.busy
+            enabled: !setupController.busy
             onClicked: root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
         }
     }
 
     Connections {
-        target: setupClient
+        target: setupController
 
         function onAccountCreated(error) {
             if (error === "") {

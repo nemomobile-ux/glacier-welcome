@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include "setuphelper.h"
+#include "devicesetup.h"
 #include "accountrules.h"
 
 #include <QDebug>
@@ -35,6 +35,7 @@ const QString Resize2fs = QStringLiteral("resize2fs");
 const QString Rm = QStringLiteral("rm");
 const QString Runuser = QStringLiteral("runuser");
 const QString Systemctl = QStringLiteral("systemctl");
+const QString Timedatectl = QStringLiteral("timedatectl");
 const QString Useradd = QStringLiteral("useradd");
 const QString Userdel = QStringLiteral("userdel");
 
@@ -43,33 +44,27 @@ const QRegularExpression AutologinPattern(QStringLiteral("^(ExecStart=\\S*agetty
     QRegularExpression::MultilineOption);
 }
 
-SetupHelper::SetupHelper(CommandRunner* runner, const QString& rootPath)
+DeviceSetup::DeviceSetup(CommandRunner* runner, const QString& rootPath)
     : m_runner(runner)
     , m_setupDonePath(rootPath + QStringLiteral("/etc/glacier/setup.done"))
     , m_autologinPath(rootPath + QStringLiteral("/etc/systemd/system/getty@tty1.service.d/autologin.conf"))
     , m_homePath(rootPath + QStringLiteral("/home/"))
-    , m_pendingAccountPath(rootPath + QStringLiteral("/var/lib/glacier-welcome/pending-account"))
+    , m_timedSettingsPath(rootPath + QStringLiteral("/var/lib/timed/shared_settings/settings.data"))
     , m_pendingResizePath(rootPath + QStringLiteral("/var/lib/glacier-welcome/pending-resize"))
 {
 }
 
-bool SetupHelper::setupDone() const
+bool DeviceSetup::setupDone() const
 {
     return QFile::exists(m_setupDonePath);
 }
 
-bool SetupHelper::accountNeeded()
+bool DeviceSetup::accountNeeded()
 {
     return !setupDone() && autologinAccount() == DefaultAccount && accountExists(DefaultAccount);
 }
 
-bool SetupHelper::restartNeeded() const
-{
-    const QString account = pendingAccount();
-    return !account.isEmpty() && account == autologinAccount();
-}
-
-StorageInfo SetupHelper::storageInfo()
+StorageInfo DeviceSetup::storageInfo()
 {
     StorageInfo info;
 
@@ -126,7 +121,7 @@ StorageInfo SetupHelper::storageInfo()
     return info;
 }
 
-QString SetupHelper::expandStorage()
+QString DeviceSetup::expandStorage()
 {
     if (setupDone()) {
         return QStringLiteral("setup-done");
@@ -163,7 +158,7 @@ QString SetupHelper::expandStorage()
     return QString();
 }
 
-QString SetupHelper::createAccount(const QString& name, const QString& password)
+QString DeviceSetup::createAccount(const QString& name, const QString& password)
 {
     if (setupDone()) {
         return QStringLiteral("setup-done");
@@ -185,7 +180,7 @@ QString SetupHelper::createAccount(const QString& name, const QString& password)
     const CommandResult allGroups = m_runner->run(Id, { QStringLiteral("-Gn"), DefaultAccount });
     QStringList groups = QString::fromUtf8(allGroups.output).simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
     groups.removeAll(DefaultAccount);
-    // Without wheel the new session could not call this helper.
+    // Without wheel the new account could not administrate the device.
     if (allGroups.exitCode != 0 || !groups.contains(QStringLiteral("wheel"))) {
         return QStringLiteral("no-groups");
     }
@@ -198,45 +193,49 @@ QString SetupHelper::createAccount(const QString& name, const QString& password)
     }
 
     const QByteArray passwordLine = name.toUtf8() + ':' + password.toUtf8() + '\n';
-    if (m_runner->run(Chpasswd, { }, passwordLine).exitCode != 0) {
+    if (m_runner->run(Chpasswd, QStringList(), passwordLine).exitCode != 0) {
         undoCreateAccount(name);
         return QStringLiteral("password-failed");
     }
 
-    QJsonObject pending;
-    pending.insert(QStringLiteral("account"), name);
-    pending.insert(QStringLiteral("sudoWorks"), sudoWorks(name, password));
-    if (!writeFile(m_pendingAccountPath, QJsonDocument(pending).toJson()) || !setAutologinAccount(name)) {
+    const bool canUseSudo = sudoWorks(name, password);
+    // systemd has read the unit of the automatic login already, so it must read it again
+    if (!setAutologinAccount(name) || m_runner->run(Systemctl, { QStringLiteral("daemon-reload") }).exitCode != 0) {
+        setAutologinAccount(DefaultAccount);
         undoCreateAccount(name);
         return QStringLiteral("write-failed");
+    }
+
+    // Without a working sudo, the password of root is the only way to administrate the device.
+    if (!canUseSudo) {
+        qWarning() << "The new account can't use sudo: the password of root stays";
+    } else if (m_runner->run(Passwd, { QStringLiteral("--lock"), QStringLiteral("root") }).exitCode != 0) {
+        qWarning() << "The password of root can't be locked";
     }
     return QString();
 }
 
-QString SetupHelper::finishSetup()
+QString DeviceSetup::finishSetup()
 {
+    // This also finishes the work of a setup that was interrupted after createAccount()
+    const QString error = removeDefaultAccount();
+    if (!error.isEmpty()) {
+        return error;
+    }
     if (!writeFile(m_setupDonePath, "done\n")) {
         return QStringLiteral("write-failed");
     }
     return QString();
 }
 
-QString SetupHelper::removeDefaultAccount(uint callerUid)
+QString DeviceSetup::removeDefaultAccount()
 {
-    bool canUseSudo = false;
-    const QString account = pendingAccount(&canUseSudo);
-    if (account.isEmpty()) {
-        return QStringLiteral("nothing-pending");
-    }
-    if (account == DefaultAccount || autologinAccount() != account) {
-        return QStringLiteral("not-switched");
+    const QString account = autologinAccount();
+    if (account == DefaultAccount || !AccountRules::isValidName(account)) {
+        return QString(); // The user skipped the account page, or the device has no automatic login
     }
 
-    // A call from the session of the new account is the proof that its login works.
-    const CommandResult uid = m_runner->run(Id, { QStringLiteral("-u"), account });
-    if (uid.exitCode != 0 || uid.output.trimmed() != QByteArray::number(callerUid)) {
-        return QStringLiteral("wrong-caller");
-    }
+    // The new account must be able to log in before the old one goes
     const CommandResult status = m_runner->run(Passwd, { QStringLiteral("--status"), account });
     const QList<QByteArray> statusFields = status.output.simplified().split(' ');
     if (status.exitCode != 0 || statusFields.size() < 2 || !statusFields.at(1).startsWith('P')) {
@@ -262,41 +261,65 @@ QString SetupHelper::removeDefaultAccount(uint callerUid)
         && m_runner->run(Rm, { QStringLiteral("--recursive"), QStringLiteral("--force"), QStringLiteral("--one-file-system"), home }).exitCode != 0) {
         return QStringLiteral("files-failed");
     }
-
-    // Without a working sudo, the password of root is the only way to administrate the device.
-    if (!canUseSudo) {
-        qWarning() << "The new account can't use sudo: the password of root stays";
-    } else if (m_runner->run(Passwd, { QStringLiteral("--lock"), QStringLiteral("root") }).exitCode != 0) {
-        return QStringLiteral("root-failed");
-    }
-
-    QFile::remove(m_pendingAccountPath);
     return QString();
 }
 
-QString SetupHelper::restart()
+QString DeviceSetup::timeZone()
 {
-    if (!setupDone() || !restartNeeded()) {
-        return QStringLiteral("no-restart-needed");
+    const CommandResult zone = m_runner->run(Timedatectl,
+        { QStringLiteral("show"), QStringLiteral("--property=Timezone"), QStringLiteral("--value") });
+    return QString::fromUtf8(zone.output).trimmed();
+}
+
+QString DeviceSetup::setTimeZone(const QString& zone)
+{
+    // timedatectl checks the name itself; "--" keeps it from reading the name as an option
+    if (m_runner->run(Timedatectl, { QStringLiteral("set-timezone"), QStringLiteral("--"), zone }).exitCode != 0) {
+        return QStringLiteral("time-failed");
     }
-    if (m_runner->run(Systemctl, { QStringLiteral("reboot") }).exitCode != 0) {
-        return QStringLiteral("restart-failed");
+
+    // timed, which rings the alarms, runs in the session of the user and has its own setting. Its default is
+    // Europe/Helsinki, so give it the same zone. The name is safe here, because timedatectl knows it.
+    const QByteArray settings = "local_cellular = 0,\nmanual_zone =\n{\n  value = \"" + zone.toUtf8() + "\"\n} .\n";
+    if (!writeFile(m_timedSettingsPath, settings)) {
+        return QStringLiteral("time-failed");
     }
     return QString();
 }
 
-bool SetupHelper::accountExists(const QString& name)
+QString DeviceSetup::setDateTime(const QDateTime& dateTime)
+{
+    if (!dateTime.isValid()) {
+        return QStringLiteral("time-failed");
+    }
+    // systemd refuses to set the time while the synchronization over the network is on. Turn it on again afterwards:
+    // the manual time is needed only until the device is online.
+    const CommandResult ntp = m_runner->run(Timedatectl,
+        { QStringLiteral("show"), QStringLiteral("--property=NTP"), QStringLiteral("--value") });
+    const bool synchronized = ntp.output.trimmed() == "yes";
+    if (synchronized) {
+        m_runner->run(Timedatectl, { QStringLiteral("set-ntp"), QStringLiteral("false") });
+    }
+    const CommandResult set = m_runner->run(Timedatectl,
+        { QStringLiteral("set-time"), dateTime.toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")) });
+    if (synchronized) {
+        m_runner->run(Timedatectl, { QStringLiteral("set-ntp"), QStringLiteral("true") });
+    }
+    return set.exitCode == 0 ? QString() : QStringLiteral("time-failed");
+}
+
+bool DeviceSetup::accountExists(const QString& name)
 {
     // getent ends with 2 for an unknown name; treat any other error as "exists", so that nothing is overwritten
     return m_runner->run(Getent, { QStringLiteral("passwd"), name }).exitCode != 2;
 }
 
-bool SetupHelper::groupExists(const QString& name)
+bool DeviceSetup::groupExists(const QString& name)
 {
     return m_runner->run(Getent, { QStringLiteral("group"), name }).exitCode != 2;
 }
 
-QString SetupHelper::autologinAccount() const
+QString DeviceSetup::autologinAccount() const
 {
     QFile file(m_autologinPath);
     if (!file.open(QIODevice::ReadOnly)) {
@@ -305,7 +328,7 @@ QString SetupHelper::autologinAccount() const
     return AutologinPattern.match(QString::fromUtf8(file.readAll())).captured(2);
 }
 
-bool SetupHelper::setAutologinAccount(const QString& name)
+bool DeviceSetup::setAutologinAccount(const QString& name)
 {
     QFile file(m_autologinPath);
     if (!file.open(QIODevice::ReadOnly)) {
@@ -320,7 +343,7 @@ bool SetupHelper::setAutologinAccount(const QString& name)
     return writeFile(m_autologinPath, content.toUtf8());
 }
 
-bool SetupHelper::writeFile(const QString& path, const QByteArray& content) const
+bool DeviceSetup::writeFile(const QString& path, const QByteArray& content) const
 {
     if (!QDir().mkpath(QFileInfo(path).path())) {
         return false;
@@ -336,24 +359,7 @@ bool SetupHelper::writeFile(const QString& path, const QByteArray& content) cons
     return file.commit();
 }
 
-QString SetupHelper::pendingAccount(bool* sudoWorks) const
-{
-    QFile file(m_pendingAccountPath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return QString();
-    }
-    const QJsonObject pending = QJsonDocument::fromJson(file.readAll()).object();
-    const QString account = pending.value(QStringLiteral("account")).toString();
-    if (!AccountRules::isValidName(account)) {
-        return QString();
-    }
-    if (sudoWorks) {
-        *sudoWorks = pending.value(QStringLiteral("sudoWorks")).toBool(false);
-    }
-    return account;
-}
-
-bool SetupHelper::sudoWorks(const QString& name, const QString& password)
+bool DeviceSetup::sudoWorks(const QString& name, const QString& password)
 {
     // openSUSE asks for the password of root by default (targetpw), so membership in wheel proves nothing: try it.
     const CommandResult result = m_runner->run(Runuser,
@@ -363,8 +369,7 @@ bool SetupHelper::sudoWorks(const QString& name, const QString& password)
     return result.exitCode == 0 && result.output.trimmed() == "0";
 }
 
-void SetupHelper::undoCreateAccount(const QString& name)
+void DeviceSetup::undoCreateAccount(const QString& name)
 {
-    QFile::remove(m_pendingAccountPath);
     m_runner->run(Userdel, { QStringLiteral("--remove"), name });
 }

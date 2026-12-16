@@ -37,6 +37,7 @@ import Nemo.Controls
 
 import org.glacier.welcome
 
+import "components"
 import "pages"
 
 ApplicationWindow {
@@ -46,15 +47,37 @@ ApplicationWindow {
         id: welcome
     }
 
-    SetupClient {
-        id: setupClient
+    SetupController {
+        id: setupController
+    }
+
+    // JavaScript keeps the time zone from the start of the program
+    Connections {
+        target: setupController
+        function onTimeChanged(error) {
+            Date.timeZoneUpdated()
+        }
     }
 
     initialPage: WelcomePage{}
 
+    // The page ends above the keyboard
+    pageStack.anchors.bottomMargin: inputPanel.height
+
+    InputPanel {
+        id: inputPanel
+        z: 1
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        focusItem: root.activeFocusItem
+    }
+
     // The last steps depend on the device, so each step is shown only when it is needed.
     function showStoragePage() {
-        if (setupClient.canExpand) {
+        if (setupController.canExpand) {
             root.pageStack.replace(Qt.resolvedUrl("pages/StoragePage.qml"))
         } else {
             showAccountPage()
@@ -62,7 +85,7 @@ ApplicationWindow {
     }
 
     function showAccountPage() {
-        if (setupClient.accountNeeded) {
+        if (setupController.accountNeeded) {
             root.pageStack.replace(Qt.resolvedUrl("pages/AccountPage.qml"))
         } else {
             root.pageStack.replace(Qt.resolvedUrl("pages/SetupIsEndPage.qml"))

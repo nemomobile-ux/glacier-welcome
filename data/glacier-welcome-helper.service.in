@@ -1,7 +1,0 @@
-[Unit]
-Description=Glacier first-time setup helper
-
-[Service]
-Type=dbus
-BusName=org.glacier.Welcome
-ExecStart=@CMAKE_INSTALL_FULL_LIBEXECDIR@/glacier-welcome-helper

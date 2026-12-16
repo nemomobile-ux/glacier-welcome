@@ -8,7 +8,7 @@
 
 #include <QString>
 
-// Shared by the wizard, which shows the problem while typing, and the root helper, which does not trust the wizard.
+// The pages use these rules to show the problem while the user types; DeviceSetup checks them again.
 namespace AccountRules {
 
 bool isValidName(const QString& name);
