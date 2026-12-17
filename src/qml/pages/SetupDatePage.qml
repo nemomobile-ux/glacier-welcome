@@ -35,8 +35,6 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
-import org.nemomobile.systemsettings 1.0
-
 Page {
     id: datePage
 
@@ -44,10 +42,6 @@ Page {
         id: tools
         title: qsTr("Date")
         showBackButton: true
-    }
-
-    DateTimeSettings {
-        id: dateTimeSettings
     }
 
     Flickable {
@@ -76,7 +70,7 @@ Page {
                 id: datePicker
                 width: parent.width
                 onDateSelect: function(date) {
-                    dateTimeSettings.setDate(date)
+                    setupController.setDate(date)
                 }
             }
         }

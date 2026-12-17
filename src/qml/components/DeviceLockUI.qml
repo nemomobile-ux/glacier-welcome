@@ -48,7 +48,7 @@ Item {
 
         onChanged: {
             fallbackTimer.stop()
-            root.pageStack.replace(Qt.resolvedUrl("../pages/SetupIsEndPage.qml"))
+            root.showStoragePage()
         }
 
         onChangeAborted: {
@@ -181,7 +181,7 @@ Item {
         repeat: false
         onTriggered: {
             if (!securityCodeSettings.set) {
-                root.pageStack.replace(Qt.resolvedUrl("../pages/SetupIsEndPage.qml"))
+                root.showStoragePage()
             }
         }
     }

@@ -1,16 +1,17 @@
 [Unit]
 Description=Glacier first-time setup wizard
 ConditionPathExists=!/etc/glacier/setup.done
-Before=lipstick.service
+# lipstick is a user service: it starts with the automatic login on tty1
+Before=getty@tty1.service
+Wants=connman.service mce.service nemo-devicelock.service ofono.service
+After=connman.service mce.service nemo-devicelock.service ofono.service
+After=dbus.service plymouth-quit-wait.service systemd-user-sessions.service
 
 [Service]
 Type=oneshot
-RemainAfterExit=yes
 User=root
 EnvironmentFile=-/var/lib/environment/compositor/*.conf
-ExecStartPre=/usr/bin/glacier-welcome $LIPSTICK_OPTIONS
-ExecStart=/bin/true
-Restart=no
+ExecStart=/usr/bin/glacier-welcome $LIPSTICK_OPTIONS
 
 [Install]
 WantedBy=graphical.target

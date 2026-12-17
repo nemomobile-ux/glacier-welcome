@@ -35,7 +35,6 @@
 #include <QDBusVariant>
 #include <QDebug>
 #include <QDir>
-#include <QFile>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlEngine>
@@ -106,20 +105,4 @@ void Welcome::setLanguage(const QString& localeName)
     if (engines) {
         engines->retranslate();
     }
-}
-
-void Welcome::markSetupDone()
-{
-    QDir dir(QStringLiteral("/etc/glacier"));
-    if (!dir.exists()) {
-        dir.mkpath(QStringLiteral("."));
-    }
-
-    QFile file(QStringLiteral("/etc/glacier/setup.done"));
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
-        qWarning() << "Failed to create /etc/glacier/setup.done";
-        return;
-    }
-    file.write("done\n");
-    file.close();
 }
