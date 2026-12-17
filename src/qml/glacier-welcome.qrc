@@ -14,6 +14,7 @@
         <file>pages/SetupIsEndPage.qml</file>
         <file>components/DeviceLockUI.qml</file>
         <file>components/InputPanel.qml</file>
+        <file>components/PasswordField.qml</file>
         <file>components/NumPadButton.qml</file>
     </qresource>
 </RCC>

@@ -35,6 +35,8 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
+import "../components"
+
 import Connman 0.2
 import QOfono
 
@@ -202,12 +204,10 @@ Page {
                 color: Theme.textColor
             }
 
-            TextField {
+            PasswordField {
                 id: passphraseField
                 visible: networkPage.passwordRequested
                 width: parent.width
-                echoMode: TextInput.Password
-                placeholderText: qsTr("Password")
             }
 
             Row {

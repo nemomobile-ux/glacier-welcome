@@ -9,6 +9,8 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
+import "../components"
+
 Page {
     id: accountPage
 
@@ -85,22 +87,17 @@ Page {
                 onTextChanged: accountPage.errorText = ""
             }
 
-            TextField {
+            PasswordField {
                 id: passwordField
                 width: parent.width
-                placeholderText: qsTr("Password")
-                echoMode: TextInput.Password
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
                 enabled: !setupController.busy
                 onTextChanged: accountPage.errorText = ""
             }
 
-            TextField {
+            PasswordField {
                 id: repeatField
                 width: parent.width
                 placeholderText: qsTr("Repeat the password")
-                echoMode: TextInput.Password
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhSensitiveData
                 enabled: !setupController.busy
             }
 
