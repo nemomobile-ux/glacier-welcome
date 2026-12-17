@@ -52,6 +52,7 @@ private:
     QString autologinAccount() const;
     bool setAutologinAccount(const QString& name);
     bool writeFile(const QString& path, const QByteArray& content) const;
+    bool replaceLink(const QString& path, const QString& target) const;
     bool sudoWorks(const QString& name, const QString& password);
     void undoCreateAccount(const QString& name);
     QString removeDefaultAccount();
@@ -61,6 +62,8 @@ private:
     QString m_autologinPath;
     QString m_homePath;
     QString m_timedSettingsPath;
+    QString m_timedZonePath;
+    QString m_systemZonePath;
     QString m_pendingResizePath;
 };
 

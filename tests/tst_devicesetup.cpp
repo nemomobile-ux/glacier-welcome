@@ -273,12 +273,15 @@ private slots:
         m_runner->results["timedatectl"] = { 1, QByteArray() };
         QCOMPARE(m_setup->setTimeZone("Nowhere"), QString("time-failed"));
         QVERIFY(!QFile::exists(timedSettings));
+        QVERIFY(!QFileInfo(path("/etc/localtime")).isSymLink());
         m_runner->results.clear();
         m_runner->commands.clear();
 
         QCOMPARE(m_setup->setTimeZone("Europe/Prague"), QString());
         QCOMPARE(read(timedSettings),
             QByteArray("local_cellular = 0,\nmanual_zone =\n{\n  value = \"Europe/Prague\"\n} .\n"));
+        QCOMPARE(QFileInfo(path("/var/lib/timed/localtime")).symLinkTarget(), QString("/usr/share/zoneinfo/Europe/Prague"));
+        QCOMPARE(QFileInfo(path("/etc/localtime")).symLinkTarget(), QString("/var/lib/timed/localtime"));
         const QDateTime dateTime(QDate(2026, 12, 16), QTime(7, 5, 9));
         QCOMPARE(m_setup->setDateTime(dateTime), QString());
         QCOMPARE(m_setup->setDateTime(QDateTime()), QString("time-failed"));
@@ -292,6 +295,11 @@ private slots:
         QCOMPARE(m_runner->commands,
             QStringList({ "timedatectl set-ntp false", "timedatectl set-time 2026-12-16 07:05:09",
                 "timedatectl set-ntp true" }));
+
+        // The zone is read from the link, and a second choice replaces it
+        QCOMPARE(m_setup->timeZone(), QString("Europe/Prague"));
+        QCOMPARE(m_setup->setTimeZone("Asia/Tokyo"), QString());
+        QCOMPARE(m_setup->timeZone(), QString("Asia/Tokyo"));
     }
 
     void storage_data()

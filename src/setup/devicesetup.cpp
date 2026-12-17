@@ -15,6 +15,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <cstdio>
 
 namespace {
 const QString DefaultAccount = QStringLiteral("nemo");
@@ -36,6 +37,8 @@ const QString Rm = QStringLiteral("rm");
 const QString Runuser = QStringLiteral("runuser");
 const QString Systemctl = QStringLiteral("systemctl");
 const QString Timedatectl = QStringLiteral("timedatectl");
+const QString TimedZone = QStringLiteral("/var/lib/timed/localtime");
+const QString ZoneDirectory = QStringLiteral("/usr/share/zoneinfo/");
 const QString Useradd = QStringLiteral("useradd");
 const QString Userdel = QStringLiteral("userdel");
 
@@ -50,6 +53,8 @@ DeviceSetup::DeviceSetup(CommandRunner* runner, const QString& rootPath)
     , m_autologinPath(rootPath + QStringLiteral("/etc/systemd/system/getty@tty1.service.d/autologin.conf"))
     , m_homePath(rootPath + QStringLiteral("/home/"))
     , m_timedSettingsPath(rootPath + QStringLiteral("/var/lib/timed/shared_settings/settings.data"))
+    , m_timedZonePath(rootPath + TimedZone)
+    , m_systemZonePath(rootPath + QStringLiteral("/etc/localtime"))
     , m_pendingResizePath(rootPath + QStringLiteral("/var/lib/glacier-welcome/pending-resize"))
 {
 }
@@ -266,6 +271,11 @@ QString DeviceSetup::removeDefaultAccount()
 
 QString DeviceSetup::timeZone()
 {
+    // timedatectl does not know the zone when /etc/localtime points to the link of timed
+    const QString target = QFileInfo(m_timedZonePath).symLinkTarget();
+    if (target.startsWith(ZoneDirectory)) {
+        return target.mid(ZoneDirectory.size());
+    }
     const CommandResult zone = m_runner->run(Timedatectl,
         { QStringLiteral("show"), QStringLiteral("--property=Timezone"), QStringLiteral("--value") });
     return QString::fromUtf8(zone.output).trimmed();
@@ -281,7 +291,10 @@ QString DeviceSetup::setTimeZone(const QString& zone)
     // timed, which rings the alarms, runs in the session of the user and has its own setting. Its default is
     // Europe/Helsinki, so give it the same zone. The name is safe here, because timedatectl knows it.
     const QByteArray settings = "local_cellular = 0,\nmanual_zone =\n{\n  value = \"" + zone.toUtf8() + "\"\n} .\n";
-    if (!writeFile(m_timedSettingsPath, settings)) {
+    // timedatectl has pointed /etc/localtime to the zone. Point it to the link of timed, or a zone that the user chooses
+    // in Settings later would not reach other programs.
+    if (!writeFile(m_timedSettingsPath, settings) || !replaceLink(m_timedZonePath, ZoneDirectory + zone)
+        || !replaceLink(m_systemZonePath, TimedZone)) {
         return QStringLiteral("time-failed");
     }
     return QString();
@@ -357,6 +370,20 @@ bool DeviceSetup::writeFile(const QString& path, const QByteArray& content) cons
     file.write(content);
     file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
     return file.commit();
+}
+
+bool DeviceSetup::replaceLink(const QString& path, const QString& target) const
+{
+    // Renaming replaces the link in one step, so there is a valid time zone at any moment
+    const QString newLink = path + QStringLiteral(".new");
+    QFile::remove(newLink);
+    if (!QFile::link(target, newLink)
+        || std::rename(QFile::encodeName(newLink).constData(), QFile::encodeName(path).constData()) != 0) {
+        qWarning() << "Cannot link" << path << "to" << target;
+        QFile::remove(newLink);
+        return false;
+    }
+    return true;
 }
 
 bool DeviceSetup::sudoWorks(const QString& name, const QString& password)
