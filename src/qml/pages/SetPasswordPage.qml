@@ -42,10 +42,22 @@ Page {
 
     headerTools: HeaderToolsLayout {
         id: tools
-        title: qsTr("Set password")
+        title: qsTr("Device lock")
     }
 
     DeviceLockUI{
+        id: deviceLockUi
         anchors.centerIn: parent
+    }
+
+    Button {
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+            margins: Theme.itemSpacingLarge
+        }
+        text: qsTr("Skip")
+        onClicked: deviceLockUi.skip()
     }
 }

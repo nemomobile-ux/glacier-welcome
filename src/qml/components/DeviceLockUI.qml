@@ -35,70 +35,70 @@ import Nemo.Controls
 
 import org.nemomobile.devicelock 1.0
 
+// Sets a new security code. The devicelock daemon asks for it twice and checks its length.
 Item {
     id: deviceLockUi
 
     width: codePad.width
-    height: visible ? messagesRow.height + lockCode.height + Theme.itemWidthSmall * 4 + Theme.itemSpacingSmall * 6 : 0
+    height: codePadColumn.height
 
-    property string firstCode: ""
+    // Typed before the daemon asked for it
+    property string pendingCode: ""
+    property bool daemonWaits: false
+    readonly property bool codeAcceptable: lockCodeField.text.length >= authInput.minimumCodeLength
+                                           && lockCodeField.text.length <= authInput.maximumCodeLength
 
     SecurityCodeSettings {
         id: securityCodeSettings
+        objectName: "securityCodeSettings"
 
-        onChanged: {
-            fallbackTimer.stop()
-            root.showStoragePage()
-        }
+        onChanged: root.showStoragePage()
 
         onChangeAborted: {
-            fallbackTimer.stop()
-            deviceLockUi.firstCode = ""
-            lockCodeField.text = ""
-            feedbackLabel.text = qsTr("Can't set password")
+            deviceLockUi.daemonWaits = false
+            deviceLockUi.pendingCode = ""
+            feedbackLabel.text = qsTr("Enter a new security code")
+            errorLabel.text = qsTr("The security code can't be set.")
         }
-    }
-
-    Authenticator {
-        id: authenticator
     }
 
     AuthenticationInput {
         id: authInput
+        objectName: "authInput"
         active: true
         registered: true
 
-        onAuthenticationStarted: {
-            feedbackLabel.text = qsTr("Enter security code")
-            lockCodeField.text = ""
+        onAuthenticationStarted: function(feedback, data) {
+            deviceLockUi.daemonWaits = true
+            if (feedback === AuthenticationInput.EnterNewSecurityCode && deviceLockUi.pendingCode !== "") {
+                authInput.enterSecurityCode(deviceLockUi.pendingCode)
+                deviceLockUi.pendingCode = ""
+            } else {
+                displayFeedback(feedback)
+            }
         }
 
         onFeedback: function(feedback, data) {
-            displayFeedback(feedback, data)
+            displayFeedback(feedback)
+        }
+
+        onAuthenticationUnavailable: function(error) {
+            showError()
         }
 
         onError: function(error) {
-            feedbackLabel.text = qsTr("Error")
-            lockCodeField.text = ""
+            showError()
         }
 
         onAuthenticationEnded: function(confirmed) {
-            if (confirmed && !securityCodeSettings.set) {
-                feedbackLabel.text = qsTr("Enter new security code")
-                lockCodeField.text = ""
-            }
-        }
-    }
-
-    Component.onCompleted: {
-        if (!securityCodeSettings.set) {
-            feedbackLabel.text = qsTr("Enter security code")
+            deviceLockUi.daemonWaits = false
         }
     }
 
     Column {
         id: codePadColumn
-        anchors.bottom: deviceLockUi.bottom
+        width: parent.width
+        spacing: Theme.itemSpacingSmall
 
         SequentialAnimation {
             id: animation
@@ -110,17 +110,24 @@ Item {
             NumberAnimation { target: codePad; property: "anchors.horizontalCenterOffset"; to: 0; duration: 100 }
         }
 
-        Row {
-            id: messagesRow
-            anchors.horizontalCenter: parent.horizontalCenter
+        Label {
+            id: feedbackLabel
             width: parent.width
-            Label {
-                id: feedbackLabel
-                width: parent.width
-                font.pixelSize: Theme.fontSizeMedium
-                text: qsTr("Enter security code")
-                horizontalAlignment: Text.AlignHCenter
-            }
+            font.pixelSize: Theme.fontSizeMedium
+            text: qsTr("Enter a new security code")
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+        }
+
+        Label {
+            id: errorLabel
+            objectName: "errorLabel"
+            width: parent.width
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.accentColor
+            text: qsTr("Use at least %n digits.", "", authInput.minimumCodeLength)
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
         }
 
         Item {
@@ -131,6 +138,7 @@ Item {
 
             TextField {
                 id: lockCodeField
+                objectName: "lockCodeField"
                 width: parent.width - Theme.itemSpacingSmall * 2
                 anchors {
                     left: parent.left
@@ -142,6 +150,7 @@ Item {
                 readOnly: true
                 echoMode: TextInput.PasswordEchoOnEdit
                 font.pixelSize: Theme.fontSizeExtraLarge
+                maximumLength: authInput.maximumCodeLength
             }
         }
 
@@ -156,6 +165,9 @@ Item {
             Repeater {
                 model: ["1","2","3","4","5","6","7","8","9","<","0","OK"]
                 delegate: NumPadButton {
+                    objectName: "key" + modelData
+                    enabled: modelData !== "OK" || deviceLockUi.codeAcceptable
+                    opacity: enabled ? 1 : 0.4
                     onDigitClicked: function(digit) {
                         if (digit !== "<" && digit !== "OK") {
                             lockCodeField.insert(lockCodeField.cursorPosition, digit)
@@ -175,65 +187,60 @@ Item {
         }
     }
 
-    Timer {
-        id: fallbackTimer
-        interval: 3000
-        repeat: false
-        onTriggered: {
-            if (!securityCodeSettings.set) {
-                root.showStoragePage()
-            }
-        }
+    // Goes on without a security code
+    function skip() {
+        securityCodeSettings.cancel()
+        root.showStoragePage()
     }
 
     function submitCode() {
-        if (lockCodeField.text.length === 0) {
-            return
+        errorLabel.text = ""
+        if (deviceLockUi.daemonWaits) {
+            authInput.enterSecurityCode(lockCodeField.text)
+        } else {
+            deviceLockUi.pendingCode = lockCodeField.text
+            securityCodeSettings.change("")
         }
-
-        if (deviceLockUi.firstCode === "") {
-            deviceLockUi.firstCode = lockCodeField.text
-            lockCodeField.text = ""
-            feedbackLabel.text = qsTr("Repeat security code")
-            return
-        }
-
-        if (deviceLockUi.firstCode !== lockCodeField.text) {
-            deviceLockUi.firstCode = ""
-            lockCodeField.text = ""
-            feedbackLabel.text = qsTr("Security codes don't match")
-            animation.start()
-            return
-        }
-
-        securityCodeSettings.change(lockCodeField.text)
-        fallbackTimer.start()
+        lockCodeField.text = ""
     }
 
-    function displayFeedback(feedback, data) {
+    function showError() {
+        deviceLockUi.daemonWaits = false
+        deviceLockUi.pendingCode = ""
+        lockCodeField.text = ""
+        errorLabel.text = qsTr("The security code can't be set.")
+    }
+
+    function displayFeedback(feedback) {
+        lockCodeField.text = ""
         switch (feedback) {
         case AuthenticationInput.EnterSecurityCode:
-            feedbackLabel.text = qsTr("Enter security code")
-            lockCodeField.text = ""
+            feedbackLabel.text = qsTr("Enter the current security code")
             break
         case AuthenticationInput.EnterNewSecurityCode:
+            feedbackLabel.text = qsTr("Enter a new security code")
+            break
         case AuthenticationInput.RepeatNewSecurityCode:
-            feedbackLabel.text = qsTr("Enter new security code")
-            lockCodeField.text = ""
+            feedbackLabel.text = qsTr("Repeat the security code")
             break
         case AuthenticationInput.SecurityCodesDoNotMatch:
-            feedbackLabel.text = qsTr("Security codes don't match")
-            lockCodeField.text = ""
+            errorLabel.text = qsTr("The security codes don't match.")
+            animation.start()
+            break
+        case AuthenticationInput.NewSecurityCodeTooShort:
+            errorLabel.text = qsTr("Use at least %n digits.", "", authInput.minimumCodeLength)
+            animation.start()
+            break
+        case AuthenticationInput.NewSecurityCodeTooLong:
+            errorLabel.text = qsTr("Use at most %n digits.", "", authInput.maximumCodeLength)
             animation.start()
             break
         case AuthenticationInput.IncorrectSecurityCode:
-            feedbackLabel.text = qsTr("Incorrect code")
-            lockCodeField.text = ""
+            errorLabel.text = qsTr("Incorrect code")
             animation.start()
             break
         case AuthenticationInput.TemporarilyLocked:
-            feedbackLabel.text = qsTr("Temporarily locked")
-            lockCodeField.text = ""
+            errorLabel.text = qsTr("Temporarily locked")
             break
         default:
             break
