@@ -40,6 +40,8 @@ import "../components"
 Page {
     id: setupIsEndPage
 
+    property bool failed: false
+
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Setup Complete")
@@ -56,15 +58,47 @@ Page {
     }
 
     Button{
+        id: endButton
         text: qsTr("Ok")
+        enabled: !setupController.busy
         onClicked: {
-            welcome.markSetupDone()
-            Qt.quit()
+            if (setupIsEndPage.failed) {
+                Qt.quit()
+            } else {
+                setupController.finishSetup()
+            }
         }
         anchors{
             top: endLabel.bottom
             topMargin: Theme.itemSpacingMedium
             horizontalCenter: parent.horizontalCenter
+        }
+    }
+
+    Label {
+        id: errorLabel
+        width: endLabel.width
+        anchors {
+            top: endButton.bottom
+            topMargin: Theme.itemSpacingMedium
+            horizontalCenter: parent.horizontalCenter
+        }
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        font.pixelSize: Theme.fontSizeSmall
+    }
+
+    Connections {
+        target: setupController
+
+        function onSetupFinished(error) {
+            if (error === "") {
+                Qt.quit()
+                return
+            }
+            setupIsEndPage.failed = true
+            errorLabel.text = qsTr("The setup can't be finished. The device works, and the setup starts again "
+                                   + "the next time you turn it on. (%1)").arg(error)
         }
     }
 }

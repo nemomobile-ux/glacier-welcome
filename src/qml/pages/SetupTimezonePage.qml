@@ -35,7 +35,6 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
-import org.nemomobile.systemsettings 1.0
 import org.glacier.welcome 1.0
 
 Page {
@@ -44,10 +43,6 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Time zone")
-    }
-
-    DateTimeSettings {
-        id: dateTimeSettings
     }
 
     TimeZonesModel {
@@ -71,20 +66,9 @@ Page {
             width: parent.width
             spacing: Theme.itemSpacingLarge
 
-            ListViewItemWithActions {
-                width: parent.width
-                label: qsTr("Automatic time zone update")
-                description: dateTimeSettings.automaticTimezoneUpdate ? qsTr("Enabled") : qsTr("Disabled")
-                showNext: false
-                iconVisible: false
-                onClicked: {
-                    dateTimeSettings.automaticTimezoneUpdate = !dateTimeSettings.automaticTimezoneUpdate
-                }
-            }
-
             Label {
                 width: parent.width
-                text: qsTr("Current time zone") + ": " + dateTimeSettings.timezone
+                text: qsTr("Current time zone") + ": " + setupController.timeZone
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
             }
@@ -101,11 +85,11 @@ Page {
                 delegate: ListViewItemWithActions {
                     width: contentColumn.width
                     label: model.name
-                    selected: dateTimeSettings.timezone === model.name
+                    selected: setupController.timeZone === model.name
                     showNext: false
                     iconVisible: false
                     onClicked: {
-                        dateTimeSettings.timezone = model.name
+                        setupController.setTimeZone(model.name)
                     }
                 }
             }
