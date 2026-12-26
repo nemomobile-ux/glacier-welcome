@@ -1,0 +1,3 @@
+module org.nemomobile.devicelock
+AuthenticationInput 1.0 AuthenticationInput.qml
+SecurityCodeSettings 1.0 SecurityCodeSettings.qml
