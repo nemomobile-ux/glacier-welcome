@@ -43,28 +43,29 @@ Page {
         title: qsTr("Language")
     }
 
+    // locale chooses the translation of the wizard, system the language of the system
     ListModel {
         id: languageModel
-        ListElement { name: "English"; locale: "en" }
-        ListElement { name: "中文 (简体)"; locale: "zh_CN" }
-        ListElement { name: "हिन्दी"; locale: "hi" }
-        ListElement { name: "Español"; locale: "es" }
-        ListElement { name: "Français"; locale: "fr" }
-        ListElement { name: "العربية"; locale: "ar" }
-        ListElement { name: "বাংলা"; locale: "bn" }
-        ListElement { name: "Português (Brasil)"; locale: "pt_BR" }
-        ListElement { name: "Русский"; locale: "ru" }
-        ListElement { name: "日本語"; locale: "ja" }
-        ListElement { name: "Deutsch"; locale: "de" }
-        ListElement { name: "한국어"; locale: "ko" }
-        ListElement { name: "Italiano"; locale: "it" }
-        ListElement { name: "Türkçe"; locale: "tr" }
-        ListElement { name: "Tiếng Việt"; locale: "vi" }
-        ListElement { name: "Polski"; locale: "pl" }
-        ListElement { name: "Українська"; locale: "uk" }
-        ListElement { name: "Nederlands"; locale: "nl" }
-        ListElement { name: "ไทย"; locale: "th" }
-        ListElement { name: "Bahasa Indonesia"; locale: "id" }
+        ListElement { name: "English"; locale: "en"; system: "en_US" }
+        ListElement { name: "中文 (简体)"; locale: "zh_CN"; system: "zh_CN" }
+        ListElement { name: "हिन्दी"; locale: "hi"; system: "hi_IN" }
+        ListElement { name: "Español"; locale: "es"; system: "es_ES" }
+        ListElement { name: "Français"; locale: "fr"; system: "fr_FR" }
+        ListElement { name: "العربية"; locale: "ar"; system: "ar_EG" }
+        ListElement { name: "বাংলা"; locale: "bn"; system: "bn_BD" }
+        ListElement { name: "Português (Brasil)"; locale: "pt_BR"; system: "pt_BR" }
+        ListElement { name: "Русский"; locale: "ru"; system: "ru_RU" }
+        ListElement { name: "日本語"; locale: "ja"; system: "ja_JP" }
+        ListElement { name: "Deutsch"; locale: "de"; system: "de_DE" }
+        ListElement { name: "한국어"; locale: "ko"; system: "ko_KR" }
+        ListElement { name: "Italiano"; locale: "it"; system: "it_IT" }
+        ListElement { name: "Türkçe"; locale: "tr"; system: "tr_TR" }
+        ListElement { name: "Tiếng Việt"; locale: "vi"; system: "vi_VN" }
+        ListElement { name: "Polski"; locale: "pl"; system: "pl_PL" }
+        ListElement { name: "Українська"; locale: "uk"; system: "uk_UA" }
+        ListElement { name: "Nederlands"; locale: "nl"; system: "nl_NL" }
+        ListElement { name: "ไทย"; locale: "th"; system: "th_TH" }
+        ListElement { name: "Bahasa Indonesia"; locale: "id"; system: "id_ID" }
     }
 
     ListView {
@@ -80,6 +81,7 @@ Page {
             iconVisible: false
 
             onClicked: {
+                setupController.setLanguage(model.system)
                 welcome.setLanguage(model.locale)
                 root.pageStack.replace(Qt.resolvedUrl("NetworkPage.qml"))
             }

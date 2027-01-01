@@ -29,6 +29,7 @@ const QString Findmnt = QStringLiteral("findmnt");
 const QString Getent = QStringLiteral("getent");
 const QString Growpart = QStringLiteral("growpart");
 const QString Id = QStringLiteral("id");
+const QString Localectl = QStringLiteral("localectl");
 const QString Lsblk = QStringLiteral("lsblk");
 const QString Passwd = QStringLiteral("passwd");
 const QString Pgrep = QStringLiteral("pgrep");
@@ -279,6 +280,20 @@ QString DeviceSetup::timeZone()
     const CommandResult zone = m_runner->run(Timedatectl,
         { QStringLiteral("show"), QStringLiteral("--property=Timezone"), QStringLiteral("--value") });
     return QString::fromUtf8(zone.output).trimmed();
+}
+
+QString DeviceSetup::setLanguage(const QString& locale)
+{
+    static const QRegularExpression localePattern(QStringLiteral("^[a-z]{2,3}_[A-Z]{2}$"));
+    if (!localePattern.match(locale).hasMatch()) {
+        return QStringLiteral("language-failed");
+    }
+    // localed writes /etc/locale.conf and gives the language to the session that starts after the wizard
+    const QString lang = QStringLiteral("LANG=") + locale + QStringLiteral(".UTF-8");
+    if (m_runner->run(Localectl, { QStringLiteral("set-locale"), lang }).exitCode != 0) {
+        return QStringLiteral("language-failed");
+    }
+    return QString();
 }
 
 QString DeviceSetup::setTimeZone(const QString& zone)

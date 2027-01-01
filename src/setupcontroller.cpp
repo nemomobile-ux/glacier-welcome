@@ -33,6 +33,11 @@ void SetupController::createAccount(const QString& name, const QString& password
     run([this, name, password]() { return m_setup.createAccount(name, password); }, &SetupController::accountCreated);
 }
 
+void SetupController::setLanguage(const QString& locale)
+{
+    run([this, locale]() { return m_setup.setLanguage(locale); }, &SetupController::languageChanged);
+}
+
 void SetupController::setTimeZone(const QString& zone)
 {
     run([this, zone]() { return m_setup.setTimeZone(zone); }, &SetupController::timeChanged);
