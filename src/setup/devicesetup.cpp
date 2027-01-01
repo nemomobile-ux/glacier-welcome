@@ -88,8 +88,9 @@ StorageInfo DeviceSetup::storageInfo()
         return info;
     }
 
+    // NAME makes lsblk print the partitions under their disk
     const CommandResult blocks = m_runner->run(Lsblk,
-        { QStringLiteral("--json"), QStringLiteral("--bytes"), QStringLiteral("--output"), QStringLiteral("PATH,TYPE,SIZE,START,PARTN") });
+        { QStringLiteral("--json"), QStringLiteral("--bytes"), QStringLiteral("--output"), QStringLiteral("NAME,PATH,TYPE,SIZE,START,PARTN") });
     if (blocks.exitCode != 0) {
         return info;
     }
