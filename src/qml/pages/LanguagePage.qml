@@ -35,37 +35,22 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
+import org.nemomobile.systemsettings
+
 Page {
     id: languagePage
+
+    // The system language at first, then the one chosen last
+    property int chosenIndex: languageModel.currentIndex
 
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Language")
     }
 
-    // locale chooses the translation of the wizard, system the language of the system
-    ListModel {
+    // The languages of Settings, from /usr/share/supported-languages
+    LanguageModel {
         id: languageModel
-        ListElement { name: "English"; locale: "en"; system: "en_US" }
-        ListElement { name: "中文 (简体)"; locale: "zh_CN"; system: "zh_CN" }
-        ListElement { name: "हिन्दी"; locale: "hi"; system: "hi_IN" }
-        ListElement { name: "Español"; locale: "es"; system: "es_ES" }
-        ListElement { name: "Français"; locale: "fr"; system: "fr_FR" }
-        ListElement { name: "العربية"; locale: "ar"; system: "ar_EG" }
-        ListElement { name: "বাংলা"; locale: "bn"; system: "bn_BD" }
-        ListElement { name: "Português (Brasil)"; locale: "pt_BR"; system: "pt_BR" }
-        ListElement { name: "Русский"; locale: "ru"; system: "ru_RU" }
-        ListElement { name: "日本語"; locale: "ja"; system: "ja_JP" }
-        ListElement { name: "Deutsch"; locale: "de"; system: "de_DE" }
-        ListElement { name: "한국어"; locale: "ko"; system: "ko_KR" }
-        ListElement { name: "Italiano"; locale: "it"; system: "it_IT" }
-        ListElement { name: "Türkçe"; locale: "tr"; system: "tr_TR" }
-        ListElement { name: "Tiếng Việt"; locale: "vi"; system: "vi_VN" }
-        ListElement { name: "Polski"; locale: "pl"; system: "pl_PL" }
-        ListElement { name: "Українська"; locale: "uk"; system: "uk_UA" }
-        ListElement { name: "Nederlands"; locale: "nl"; system: "nl_NL" }
-        ListElement { name: "ไทย"; locale: "th"; system: "th_TH" }
-        ListElement { name: "Bahasa Indonesia"; locale: "id"; system: "id_ID" }
     }
 
     ListView {
@@ -77,12 +62,16 @@ Page {
 
         delegate: ListViewItemWithActions {
             label: model.name
+            selected: index === languagePage.chosenIndex
             showNext: false
             iconVisible: false
 
             onClicked: {
-                setupController.setLanguage(model.system)
-                welcome.setLanguage(model.locale)
+                languagePage.chosenIndex = index
+                // "cs_CZ.utf8" -> "cs_CZ"; the wizard falls back to "cs", then English
+                const locale = model.locale.split(".")[0]
+                setupController.setLanguage(locale)
+                welcome.setLanguage(locale)
                 root.pageStack.push(Qt.resolvedUrl("NetworkPage.qml"))
             }
         }
