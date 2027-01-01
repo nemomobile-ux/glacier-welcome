@@ -80,6 +80,7 @@ Page {
 
             TextField {
                 id: nameField
+                objectName: "nameField"
                 width: parent.width
                 placeholderText: qsTr("User name")
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText | Qt.ImhLowercaseOnly
@@ -89,6 +90,7 @@ Page {
 
             PasswordField {
                 id: passwordField
+                objectName: "passwordField"
                 width: parent.width
                 enabled: !setupController.busy
                 onTextChanged: accountPage.errorText = ""
@@ -96,6 +98,7 @@ Page {
 
             PasswordField {
                 id: repeatField
+                objectName: "repeatField"
                 width: parent.width
                 placeholderText: qsTr("Repeat the password")
                 enabled: !setupController.busy
@@ -129,6 +132,7 @@ Page {
         spacing: Theme.itemSpacingSmall
 
         Button {
+            objectName: "createButton"
             width: parent.width
             text: qsTr("Create account")
             primary: true

@@ -4,6 +4,7 @@
  */
 
 import QtQuick
+import QtQuick.Controls as QQC
 import Nemo
 import Nemo.Controls
 
@@ -122,47 +123,51 @@ Rectangle {
     }
 
     // Touches between the keys don't reach the page, and the text field keeps the focus
-    MouseArea {
+    QQC.AbstractButton {
         anchors.fill: parent
+        focusPolicy: Qt.NoFocus
         onPressed: inputPanel._press("")
     }
 
-    component Key: Rectangle {
+    // Nemo's window takes the focus from the text field after a tap outside it, but not after a tap on a button that
+    // doesn't take the focus itself
+    component Key: QQC.AbstractButton {
         id: keyItem
 
         property string key
         property string label: key
+        property string iconName: ""
         property bool active: false
 
         objectName: "key-" + key
         height: Theme.itemHeightLarge
-        radius: Theme.itemSpacingExtraSmall
-        color: keyArea.pressed || active ? Theme.accentColor : Theme.fillColor
+        focusPolicy: Qt.NoFocus
+        autoRepeat: key === "backspace"
+        onPressed: inputPanel._press(keyItem.key)
 
-        Text {
-            anchors.centerIn: parent
-            text: keyItem.label
-            color: Theme.textColor
-            font.pixelSize: Theme.fontSizeLarge
+        background: Rectangle {
+            radius: Theme.itemSpacingExtraSmall
+            color: keyItem.pressed || keyItem.active ? Theme.accentColor : Theme.fillColor
         }
 
-        MouseArea {
-            id: keyArea
-            anchors.fill: parent
-            onPressed: inputPanel._press(keyItem.key)
-            onPressAndHold: repeatTimer.start()
-            onReleased: repeatTimer.stop()
-            onCanceled: repeatTimer.stop()
-        }
+        contentItem: Item {
+            Text {
+                anchors.centerIn: parent
+                visible: keyItem.iconName === ""
+                text: keyItem.label
+                color: Theme.textColor
+                font.pixelSize: Theme.fontSizeLarge
+            }
 
-        Timer {
-            id: repeatTimer
-            interval: 80
-            repeat: true
-            onTriggered: {
-                if (keyItem.key === "backspace") {
-                    inputPanel._press(keyItem.key)
-                }
+            // The fonts of the images have no signs for backspace and the other function keys
+            NemoIcon {
+                objectName: "icon-" + keyItem.key
+                anchors.centerIn: parent
+                visible: keyItem.iconName !== ""
+                height: Theme.fontSizeLarge
+                width: height
+                fillMode: Image.PreserveAspectFit
+                source: visible ? "image://theme/" + keyItem.iconName : ""
             }
         }
     }
@@ -204,7 +209,7 @@ Rectangle {
 
             Key {
                 key: "shift"
-                label: "⇧"
+                iconName: "arrow-up"
                 active: inputPanel._shift
                 enabled: !inputPanel._digitsOnly && !inputPanel._symbols
                 opacity: enabled ? 1 : 0.3
@@ -237,12 +242,12 @@ Rectangle {
             }
             Key {
                 key: "backspace"
-                label: "⌫"
+                iconName: "backspace"
                 width: lastRow.wideKey
             }
             Key {
                 key: "hide"
-                label: "▼"
+                iconName: "chevron-down"
                 width: lastRow.wideKey
             }
         }
