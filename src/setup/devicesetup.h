@@ -44,6 +44,8 @@ public:
     QString finishSetup();
     QString timeZone();
     QString setTimeZone(const QString& zone);
+    // locale is a name like "de_DE"; the system and new accounts use it with UTF-8
+    QString setLanguage(const QString& locale);
     QString setDateTime(const QDateTime& dateTime);
 
 private:

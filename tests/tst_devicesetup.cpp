@@ -302,6 +302,24 @@ private slots:
         QCOMPARE(m_setup->timeZone(), QString("Asia/Tokyo"));
     }
 
+    // The last choice counts, also after a wrong one
+    void language()
+    {
+        QCOMPARE(m_setup->setLanguage("de_DE"), QString());
+        QCOMPARE(m_setup->setLanguage("en_US"), QString());
+        QCOMPARE(m_runner->commands,
+            QStringList({ "localectl set-locale LANG=de_DE.UTF-8", "localectl set-locale LANG=en_US.UTF-8" }));
+
+        m_runner->commands.clear();
+        QCOMPARE(m_setup->setLanguage("de"), QString("language-failed"));
+        QCOMPARE(m_setup->setLanguage("de_DE.UTF-8 LC_ALL=C"), QString("language-failed"));
+        QCOMPARE(m_setup->setLanguage("-h_DE"), QString("language-failed"));
+        QVERIFY(m_runner->commands.isEmpty());
+
+        m_runner->results["localectl"] = { 1, QByteArray() };
+        QCOMPARE(m_setup->setLanguage("cs_CZ"), QString("language-failed"));
+    }
+
     void storage_data()
     {
         QTest::addColumn<QByteArray>("mounts");

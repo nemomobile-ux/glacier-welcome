@@ -37,6 +37,7 @@ public:
 
     Q_INVOKABLE void expandStorage();
     Q_INVOKABLE void createAccount(const QString& name, const QString& password);
+    Q_INVOKABLE void setLanguage(const QString& locale);
     Q_INVOKABLE void setTimeZone(const QString& zone);
     Q_INVOKABLE void setDate(const QDate& date);
     Q_INVOKABLE void setTime(int hour, int minute);
@@ -51,6 +52,7 @@ signals:
     // error is empty when the operation succeeded
     void storageExpanded(const QString& error);
     void accountCreated(const QString& error);
+    void languageChanged(const QString& error);
     void timeChanged(const QString& error);
     void setupFinished(const QString& error);
 
