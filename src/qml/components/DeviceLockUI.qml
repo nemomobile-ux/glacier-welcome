@@ -52,7 +52,7 @@ Item {
         id: securityCodeSettings
         objectName: "securityCodeSettings"
 
-        onChanged: root.showStoragePage()
+        onChanged: root.showStoragePage(true)
 
         onChangeAborted: {
             deviceLockUi.daemonWaits = false
@@ -184,6 +184,13 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // Stops a change of the code that the daemon has started
+    function cancel() {
+        if (deviceLockUi.daemonWaits || deviceLockUi.pendingCode !== "") {
+            securityCodeSettings.cancel()
         }
     }
 

@@ -16,6 +16,7 @@ Page {
 
     headerTools: HeaderToolsLayout {
         title: qsTr("Storage")
+        showBackButton: !setupController.busy
     }
 
     function gigabytes(bytes) {
@@ -98,7 +99,7 @@ Page {
 
         function onStorageExpanded(error) {
             if (error === "") {
-                root.showAccountPage()
+                root.showAccountPage(true)
             } else {
                 storagePage.failed = true
             }

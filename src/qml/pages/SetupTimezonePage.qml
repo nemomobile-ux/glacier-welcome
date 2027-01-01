@@ -43,6 +43,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Time zone")
+        showBackButton: !setupController.busy
     }
 
     TimeZonesModel {
@@ -107,7 +108,7 @@ Page {
         text: qsTr("Next")
         primary: true
         onClicked: {
-            root.pageStack.replace(Qt.resolvedUrl("SetupDatePage.qml"))
+            root.pageStack.push(Qt.resolvedUrl("SetupDatePage.qml"))
         }
     }
 }

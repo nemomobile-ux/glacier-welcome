@@ -1,0 +1,4 @@
+module org.glacier.welcome
+GlacierWelcome 1.0 GlacierWelcome.qml
+SetupController 1.0 SetupController.qml
+TimeZonesModel 1.0 TimeZonesModel.qml

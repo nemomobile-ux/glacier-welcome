@@ -83,7 +83,7 @@ Page {
             onClicked: {
                 setupController.setLanguage(model.system)
                 welcome.setLanguage(model.locale)
-                root.pageStack.replace(Qt.resolvedUrl("NetworkPage.qml"))
+                root.pageStack.push(Qt.resolvedUrl("NetworkPage.qml"))
             }
         }
     }
