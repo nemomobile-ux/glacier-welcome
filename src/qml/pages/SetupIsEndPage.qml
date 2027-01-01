@@ -39,6 +39,7 @@ import "../components"
 
 Page {
     id: setupIsEndPage
+    objectName: "setupIsEndPage"
 
     property bool failed: false
 
