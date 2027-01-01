@@ -87,19 +87,20 @@ void Welcome::setLanguage(const QString& localeName)
         }
     }
 
-    if (!loaded) {
-        qWarning() << "Failed to load translation for" << localeName << "in" << searchPaths;
-        translator->deleteLater();
-        return;
-    }
-
     if (m_translator) {
         QCoreApplication::removeTranslator(m_translator);
         m_translator->deleteLater();
+        m_translator = nullptr;
     }
 
-    QCoreApplication::installTranslator(translator);
-    m_translator = translator;
+    // No translation of the wizard: English, not the language chosen before
+    if (loaded) {
+        QCoreApplication::installTranslator(translator);
+        m_translator = translator;
+    } else {
+        qWarning() << "Failed to load translation for" << localeName << "in" << searchPaths;
+        translator->deleteLater();
+    }
 
     const auto engines = qmlEngine(this);
     if (engines) {
