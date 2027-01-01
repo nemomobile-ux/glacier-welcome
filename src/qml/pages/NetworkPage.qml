@@ -47,6 +47,8 @@ Page {
 
     property var selectedService: null
     property bool passwordRequested: false
+    // Set when the user asks to connect: a successful connection then moves on to the next step
+    property bool connectRequested: false
 
     headerTools: HeaderToolsLayout {
         id: tools
@@ -182,6 +184,7 @@ Page {
                         if (modelData.securityType === NetworkService.SecurityNone) {
                             networkPage.passwordRequested = false
                             spinner.visible = true
+                            networkPage.connectRequested = true
                             modelData.requestConnect()
                         } else {
                             networkPage.passwordRequested = true
@@ -234,6 +237,7 @@ Page {
                             networkPage.selectedService.passphrase = passphraseField.text
                             spinner.visible = true
                             connectionStatus.text = ""
+                            networkPage.connectRequested = true
                             networkPage.selectedService.requestConnect()
                         }
                     }
@@ -270,9 +274,14 @@ Page {
                 spinner.visible = false
                 networkPage.passwordRequested = false
                 connectionStatus.text = qsTr("Connected")
+                if (networkPage.connectRequested) {
+                    networkPage.connectRequested = false
+                    networkPage.nextPage()
+                }
             }
         }
         function onConnectRequestFailed(error) {
+            networkPage.connectRequested = false
             spinner.visible = false
             connectionStatus.text = error
         }
