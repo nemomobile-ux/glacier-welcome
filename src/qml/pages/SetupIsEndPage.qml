@@ -42,11 +42,13 @@ Page {
     objectName: "setupIsEndPage"
 
     property bool failed: false
+    // finishSetup() succeeded and asked for the restart
+    property bool restarting: false
 
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Setup Complete")
-        showBackButton: !setupController.busy
+        showBackButton: !setupController.busy && !setupIsEndPage.restarting
     }
 
     Label{
@@ -59,10 +61,27 @@ Page {
         text: qsTr("Your device is ready to work")
     }
 
+    Label {
+        id: restartLabel
+        width: endLabel.width
+        height: visible ? implicitHeight : 0
+        anchors {
+            top: endLabel.bottom
+            topMargin: Theme.itemSpacingMedium
+            horizontalCenter: parent.horizontalCenter
+        }
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.Wrap
+        visible: !setupIsEndPage.failed
+        text: setupIsEndPage.restarting ? qsTr("The device restarts now.")
+                                        : qsTr("The device restarts to apply the settings.")
+    }
+
     Button{
         id: endButton
-        text: qsTr("Ok")
-        enabled: !setupController.busy
+        objectName: "endButton"
+        text: setupIsEndPage.failed ? qsTr("Ok") : qsTr("Restart")
+        enabled: !setupController.busy && !setupIsEndPage.restarting
         onClicked: {
             if (setupIsEndPage.failed) {
                 Qt.quit()
@@ -71,7 +90,7 @@ Page {
             }
         }
         anchors{
-            top: endLabel.bottom
+            top: restartLabel.bottom
             topMargin: Theme.itemSpacingMedium
             horizontalCenter: parent.horizontalCenter
         }
@@ -95,12 +114,28 @@ Page {
 
         function onSetupFinished(error) {
             if (error === "") {
-                Qt.quit()
+                // systemd stops the wizard while the device restarts
+                setupIsEndPage.restarting = true
+                restartTimer.start()
                 return
             }
             setupIsEndPage.failed = true
+            if (error === "restart-failed") {
+                errorLabel.text = qsTr("The device can't restart. Restart it to apply the settings.")
+                return
+            }
             errorLabel.text = qsTr("The setup can't be finished. The device works, and the setup starts again "
                                    + "the next time you turn it on. (%1)").arg(error)
+        }
+    }
+
+    Timer {
+        id: restartTimer
+        interval: 60000
+        onTriggered: {
+            setupIsEndPage.restarting = false
+            setupIsEndPage.failed = true
+            errorLabel.text = qsTr("The device can't restart. Restart it to apply the settings.")
         }
     }
 }
