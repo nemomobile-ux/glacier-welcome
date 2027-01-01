@@ -43,12 +43,16 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Device lock")
+        showBackButton: !setupController.busy
     }
 
     DeviceLockUI{
         id: deviceLockUi
         anchors.centerIn: parent
     }
+
+    // Back to the previous step: the daemon must not wait for the code any more
+    StackView.onRemoved: deviceLockUi.cancel()
 
     Button {
         anchors {

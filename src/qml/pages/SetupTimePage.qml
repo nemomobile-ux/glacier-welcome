@@ -43,6 +43,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Time")
+        showBackButton: !setupController.busy
     }
 
     SecurityCodeSettings {
@@ -106,7 +107,7 @@ Page {
             if (securityCodeSettings.set) {
                 root.showStoragePage()
             } else {
-                root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
+                root.pageStack.push(Qt.resolvedUrl("SetPasswordPage.qml"))
             }
         }
     }

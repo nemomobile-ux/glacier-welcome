@@ -51,6 +51,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Network")
+        showBackButton: !setupController.busy
         drawerLevels: []
         tools: [
             ToolButton {
@@ -285,10 +286,10 @@ Page {
             if (securityCodeSettings.set) {
                 root.showStoragePage()
             } else {
-                root.pageStack.replace(Qt.resolvedUrl("SetPasswordPage.qml"))
+                root.pageStack.push(Qt.resolvedUrl("SetPasswordPage.qml"))
             }
         } else {
-            root.pageStack.replace(Qt.resolvedUrl("SetupTimezonePage.qml"))
+            root.pageStack.push(Qt.resolvedUrl("SetupTimezonePage.qml"))
         }
     }
 }

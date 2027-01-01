@@ -21,6 +21,7 @@ Page {
 
     headerTools: HeaderToolsLayout {
         title: qsTr("Account")
+        showBackButton: !setupController.busy
     }
 
     function hint() {
@@ -141,7 +142,7 @@ Page {
             width: parent.width
             text: qsTr("Skip")
             enabled: !setupController.busy
-            onClicked: root.pageStack.replace(Qt.resolvedUrl("SetupIsEndPage.qml"))
+            onClicked: root.pageStack.push(Qt.resolvedUrl("SetupIsEndPage.qml"))
         }
     }
 

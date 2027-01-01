@@ -1,0 +1,3 @@
+module QOfono
+OfonoManager 1.0 OfonoManager.qml
+OfonoSimManager 1.0 OfonoSimManager.qml

@@ -61,6 +61,9 @@ ApplicationWindow {
 
     initialPage: WelcomePage{}
 
+    // No way back while the system is being changed: the page waits for the result
+    allowExtendedEvents: !setupController.busy
+
     // The page ends above the keyboard
     pageStack.anchors.bottomMargin: inputPanel.height
 
@@ -76,19 +79,29 @@ ApplicationWindow {
     }
 
     // The last steps depend on the device, so each step is shown only when it is needed.
-    function showStoragePage() {
+    // A step goes on top of the previous one, so that the back button returns to it. A step that has changed the system
+    // (a new security code, a bigger storage) is replaced instead (replaceCurrent): there is nothing left to do on it.
+    function showStoragePage(replaceCurrent) {
         if (setupController.canExpand) {
-            root.pageStack.replace(Qt.resolvedUrl("pages/StoragePage.qml"))
+            showPage(Qt.resolvedUrl("pages/StoragePage.qml"), replaceCurrent)
         } else {
-            showAccountPage()
+            showAccountPage(replaceCurrent)
         }
     }
 
-    function showAccountPage() {
+    function showAccountPage(replaceCurrent) {
         if (setupController.accountNeeded) {
-            root.pageStack.replace(Qt.resolvedUrl("pages/AccountPage.qml"))
+            showPage(Qt.resolvedUrl("pages/AccountPage.qml"), replaceCurrent)
         } else {
-            root.pageStack.replace(Qt.resolvedUrl("pages/SetupIsEndPage.qml"))
+            showPage(Qt.resolvedUrl("pages/SetupIsEndPage.qml"), replaceCurrent)
+        }
+    }
+
+    function showPage(url, replaceCurrent) {
+        if (replaceCurrent) {
+            root.pageStack.replace(url)
+        } else {
+            root.pageStack.push(url)
         }
     }
 }

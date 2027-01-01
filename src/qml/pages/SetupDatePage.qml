@@ -41,7 +41,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Date")
-        showBackButton: true
+        showBackButton: !setupController.busy
     }
 
     Flickable {
@@ -87,7 +87,7 @@ Page {
         text: qsTr("Next")
         primary: true
         onClicked: {
-            root.pageStack.replace(Qt.resolvedUrl("SetupTimePage.qml"))
+            root.pageStack.push(Qt.resolvedUrl("SetupTimePage.qml"))
         }
     }
 }

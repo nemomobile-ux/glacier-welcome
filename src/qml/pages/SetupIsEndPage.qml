@@ -45,6 +45,7 @@ Page {
     headerTools: HeaderToolsLayout {
         id: tools
         title: qsTr("Setup Complete")
+        showBackButton: !setupController.busy
     }
 
     Label{

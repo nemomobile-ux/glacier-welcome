@@ -1,0 +1,4 @@
+module Connman
+TechnologyModel 0.2 TechnologyModel.qml
+UserAgent 0.2 UserAgent.qml
+NetworkService 0.2 NetworkService.qml
