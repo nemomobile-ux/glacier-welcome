@@ -220,7 +220,8 @@ private slots:
         QCOMPARE(m_setup->finishSetup(), QString());
         // The fake userdel leaves the directory, so it must be deleted separately
         QCOMPARE(m_runner->commands,
-            QStringList({ "userdel --remove nemo", "rm --recursive --force --one-file-system " + path("/home/nemo") }));
+            QStringList({ "userdel --remove nemo", "rm --recursive --force --one-file-system " + path("/home/nemo"),
+                "dsmetool --reboot" }));
         QCOMPARE(m_runner->accounts, QStringList({ "root", "jana" }));
         QVERIFY(m_setup->setupDone());
     }
@@ -228,7 +229,23 @@ private slots:
     void accountSkipped()
     {
         QCOMPARE(m_setup->finishSetup(), QString());
-        QVERIFY(m_runner->commands.isEmpty());
+        QCOMPARE(m_runner->commands, QStringList({ "dsmetool --reboot" }));
+        QVERIFY(m_setup->setupDone());
+    }
+
+    void restartWithoutDsme()
+    {
+        m_runner->results["dsmetool"] = { 1, QByteArray() };
+        QCOMPARE(m_setup->finishSetup(), QString());
+        QCOMPARE(m_runner->commands, QStringList({ "dsmetool --reboot", "systemctl reboot" }));
+    }
+
+    void restartFails()
+    {
+        m_runner->results["dsmetool"] = { 1, QByteArray() };
+        m_runner->results["systemctl"] = { 1, QByteArray() };
+        QCOMPARE(m_setup->finishSetup(), QString("restart-failed"));
+        // The setup itself is done, so the wizard does not start again
         QVERIFY(m_setup->setupDone());
     }
 
@@ -248,6 +265,7 @@ private slots:
         m_runner->results[program] = { 8, QByteArray() };
         QCOMPARE(m_setup->finishSetup(), error);
         QVERIFY(!m_setup->setupDone());
+        QVERIFY(!m_runner->commands.contains("dsmetool --reboot"));
         // The next start of the wizard tries again
         m_runner->results.clear();
         QCOMPARE(m_setup->finishSetup(), QString());
@@ -387,6 +405,7 @@ private slots:
     {
         QCOMPARE(m_setup->finishSetup(), QString());
         QVERIFY(m_setup->setupDone());
+        m_runner->commands.clear();
         QVERIFY(!m_setup->accountNeeded());
         QCOMPARE(m_setup->createAccount("jana", Password), QString("setup-done"));
         QCOMPARE(m_setup->expandStorage(), QString("setup-done"));

@@ -4,7 +4,7 @@ import QtTest
 
 import "../src/qml/pages"
 
-// The language of the wizard and of the system that the user chooses
+// The language of the wizard and of the system that the user chooses; mock/ has the LanguageModel
 Item {
     id: root
     width: 720
@@ -60,18 +60,29 @@ Item {
             return null
         }
 
-        function choose(name) {
-            const item = findItem(page, function(it) { return it.label === name && it.visible })
-            verify(item, name)
-            mouseClick(item)
+        function item(name) {
+            const found = findItem(page, function(it) { return it.label === name && it.visible })
+            verify(found, name)
+            return found
         }
 
+        // The languages of Settings, the system language chosen
+        function test_settingsLanguages() {
+            verify(item("Česky"))
+            verify(item("Suomi"))
+            verify(item("English (US)").selected)
+            verify(!item("Deutsch").selected)
+        }
+
+        // A language without a wizard translation is still the system language
         function test_systemLanguage() {
-            choose("Deutsch")
-            choose("English")
-            compare(welcome.languages, ["de", "en"])
-            compare(setupController.languages, ["de_DE", "en_US"])
+            mouseClick(item("Česky"))
+            mouseClick(item("Deutsch"))
+            compare(welcome.languages, ["cs_CZ", "de_DE"])
+            compare(setupController.languages, ["cs_CZ", "de_DE"])
             compare(root.pagesShown, 2)
+            verify(item("Deutsch").selected)
+            verify(!item("English (US)").selected)
         }
     }
 }

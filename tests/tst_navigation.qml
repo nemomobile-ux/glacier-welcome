@@ -103,12 +103,12 @@ Item {
             // A wrong language, then the right one
             clickText("Deutsch")
             waitForPage("NetworkPage")
-            compare(welcome.languages, ["de"])
+            compare(welcome.languages, ["de_DE"])
             goBack("LanguagePage")
             verify(!backButton())
-            clickText("English")
+            clickText("English (US)")
             waitForPage("NetworkPage")
-            compare(welcome.languages, ["de", "en"])
+            compare(welcome.languages, ["de_DE", "en_US"])
 
             clickText("Skip")
             waitForPage("SetupTimezonePage")

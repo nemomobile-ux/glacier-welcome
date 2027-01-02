@@ -7,8 +7,10 @@
 #define FAKERUNNER_H
 
 #include "commandrunner.h"
-
 #include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMap>
 #include <QRegularExpression>
 
@@ -31,6 +33,21 @@ public:
     QByteArray sessionUser = "nemo"; // what systemd has read
     QString sessionDropIn; // systemd reads the user from here at daemon-reload
     QMap<QString, CommandResult> results; // the result of a changing command, by program; the default is success
+
+    QByteArray flatBlocks() const
+    {
+        QJsonArray flat;
+        const QJsonArray disks = QJsonDocument::fromJson(blocks).object().value("blockdevices").toArray();
+        for (const QJsonValue& disk : disks) {
+            QJsonObject parent = disk.toObject();
+            const QJsonArray children = parent.take("children").toArray();
+            flat.append(parent);
+            for (const QJsonValue& child : children) {
+                flat.append(child);
+            }
+        }
+        return QJsonDocument(QJsonObject { { "blockdevices", flat } }).toJson();
+    }
 
     CommandResult run(const QString& program, const QStringList& arguments, const QByteArray& data) override
     {
@@ -62,7 +79,9 @@ public:
             return { 0, mounts };
         }
         if (program == "lsblk") {
-            return { 0, blocks };
+            // Like the real lsblk: a tree of disks and partitions only with the NAME column, else a flat list
+            const QStringList columns = arguments.value(arguments.indexOf("--output") + 1).split(',');
+            return { 0, columns.contains("NAME") ? blocks : flatBlocks() };
         }
 
         commands << (QStringList(program) + arguments).join(' ');
