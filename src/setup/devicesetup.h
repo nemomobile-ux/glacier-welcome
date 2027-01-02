@@ -52,8 +52,10 @@ public:
 private:
     bool accountExists(const QString& name);
     bool groupExists(const QString& name);
-    QString autologinAccount() const;
-    bool setAutologinAccount(const QString& name);
+    QString addAccount(const QString& name, const QString& password, const QStringList& groups);
+    // The account that the session on tty1 starts for
+    QString sessionAccount();
+    bool setSessionAccount(const QString& name);
     bool writeFile(const QString& path, const QByteArray& content) const;
     bool replaceLink(const QString& path, const QString& target) const;
     bool sudoWorks(const QString& name, const QString& password);
@@ -62,7 +64,7 @@ private:
 
     CommandRunner* m_runner;
     QString m_setupDonePath;
-    QString m_autologinPath;
+    QString m_sessionDropInPath;
     QString m_homePath;
     QString m_timedSettingsPath;
     QString m_timedZonePath;

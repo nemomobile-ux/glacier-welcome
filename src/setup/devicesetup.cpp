@@ -43,16 +43,16 @@ const QString TimedZone = QStringLiteral("/var/lib/timed/localtime");
 const QString ZoneDirectory = QStringLiteral("/usr/share/zoneinfo/");
 const QString Useradd = QStringLiteral("useradd");
 const QString Userdel = QStringLiteral("userdel");
+// Starts the session on tty1 (nemo-mobile-session)
+const QString SessionUnit = QStringLiteral("start-user-session.service");
 
-// The account name in "ExecStart=-/sbin/agetty --autologin nemo --noclear %I $TERM"
-const QRegularExpression AutologinPattern(QStringLiteral("^(ExecStart=\\S*agetty .*--autologin )(\\S+)"),
-    QRegularExpression::MultilineOption);
 }
 
 DeviceSetup::DeviceSetup(CommandRunner* runner, const QString& rootPath)
     : m_runner(runner)
     , m_setupDonePath(rootPath + QStringLiteral("/etc/glacier/setup.done"))
-    , m_autologinPath(rootPath + QStringLiteral("/etc/systemd/system/getty@tty1.service.d/autologin.conf"))
+    , m_sessionDropInPath(
+          rootPath + QStringLiteral("/etc/systemd/system/start-user-session.service.d/glacier-welcome.conf"))
     , m_homePath(rootPath + QStringLiteral("/home/"))
     , m_timedSettingsPath(rootPath + QStringLiteral("/var/lib/timed/shared_settings/settings.data"))
     , m_timedZonePath(rootPath + TimedZone)
@@ -68,7 +68,7 @@ bool DeviceSetup::setupDone() const
 
 bool DeviceSetup::accountNeeded()
 {
-    return !setupDone() && autologinAccount() == DefaultAccount && accountExists(DefaultAccount);
+    return !setupDone() && sessionAccount() == DefaultAccount && accountExists(DefaultAccount);
 }
 
 StorageInfo DeviceSetup::storageInfo()
@@ -188,11 +188,35 @@ QString DeviceSetup::createAccount(const QString& name, const QString& password)
     const CommandResult allGroups = m_runner->run(Id, { QStringLiteral("-Gn"), DefaultAccount });
     QStringList groups = QString::fromUtf8(allGroups.output).simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
     groups.removeAll(DefaultAccount);
-    // Without wheel the new account could not administrate the device.
-    if (allGroups.exitCode != 0 || !groups.contains(QStringLiteral("wheel"))) {
+    // users gives the phone's normal rights (calls, Bluetooth), wheel the administration of the device
+    if (allGroups.exitCode != 0 || !groups.contains(QStringLiteral("users")) || !groups.contains(QStringLiteral("wheel"))) {
         return QStringLiteral("no-groups");
     }
 
+    const QString error = addAccount(name, password, groups);
+    if (!error.isEmpty()) {
+        return error;
+    }
+
+    const bool canUseSudo = sudoWorks(name, password);
+    // systemd has read the unit of the session already, so it must read it again
+    if (!setSessionAccount(name) || m_runner->run(Systemctl, { QStringLiteral("daemon-reload") }).exitCode != 0) {
+        setSessionAccount(DefaultAccount);
+        undoCreateAccount(name);
+        return QStringLiteral("write-failed");
+    }
+
+    // Without a working sudo, the password of root is the only way to administrate the device.
+    if (!canUseSudo) {
+        qWarning() << "The new account can't use sudo: the password of root stays";
+    } else if (m_runner->run(Passwd, { QStringLiteral("--lock"), QStringLiteral("root") }).exitCode != 0) {
+        qWarning() << "The password of root can't be locked";
+    }
+    return QString();
+}
+
+QString DeviceSetup::addAccount(const QString& name, const QString& password, const QStringList& groups)
+{
     const CommandResult add = m_runner->run(Useradd,
         { QStringLiteral("--create-home"), QStringLiteral("--shell"), QStringLiteral("/bin/bash"),
             QStringLiteral("--groups"), groups.join(QLatin1Char(',')), name });
@@ -204,21 +228,6 @@ QString DeviceSetup::createAccount(const QString& name, const QString& password)
     if (m_runner->run(Chpasswd, QStringList(), passwordLine).exitCode != 0) {
         undoCreateAccount(name);
         return QStringLiteral("password-failed");
-    }
-
-    const bool canUseSudo = sudoWorks(name, password);
-    // systemd has read the unit of the automatic login already, so it must read it again
-    if (!setAutologinAccount(name) || m_runner->run(Systemctl, { QStringLiteral("daemon-reload") }).exitCode != 0) {
-        setAutologinAccount(DefaultAccount);
-        undoCreateAccount(name);
-        return QStringLiteral("write-failed");
-    }
-
-    // Without a working sudo, the password of root is the only way to administrate the device.
-    if (!canUseSudo) {
-        qWarning() << "The new account can't use sudo: the password of root stays";
-    } else if (m_runner->run(Passwd, { QStringLiteral("--lock"), QStringLiteral("root") }).exitCode != 0) {
-        qWarning() << "The password of root can't be locked";
     }
     return QString();
 }
@@ -244,7 +253,7 @@ QString DeviceSetup::finishSetup()
 
 QString DeviceSetup::removeDefaultAccount()
 {
-    const QString account = autologinAccount();
+    const QString account = sessionAccount();
     if (account == DefaultAccount || !AccountRules::isValidName(account)) {
         return QString(); // The user skipped the account page, or the device has no automatic login
     }
@@ -355,28 +364,20 @@ bool DeviceSetup::groupExists(const QString& name)
     return m_runner->run(Getent, { QStringLiteral("group"), name }).exitCode != 2;
 }
 
-QString DeviceSetup::autologinAccount() const
+QString DeviceSetup::sessionAccount()
 {
-    QFile file(m_autologinPath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return QString();
-    }
-    return AutologinPattern.match(QString::fromUtf8(file.readAll())).captured(2);
+    const CommandResult user = m_runner->run(Systemctl,
+        { QStringLiteral("show"), QStringLiteral("--property=User"), QStringLiteral("--value"), SessionUnit });
+    return user.exitCode == 0 ? QString::fromUtf8(user.output).trimmed() : QString();
 }
 
-bool DeviceSetup::setAutologinAccount(const QString& name)
+bool DeviceSetup::setSessionAccount(const QString& name)
 {
-    QFile file(m_autologinPath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return false;
+    // Without the drop-in the unit starts the session of the default account
+    if (name == DefaultAccount) {
+        return !QFileInfo::exists(m_sessionDropInPath) || QFile::remove(m_sessionDropInPath);
     }
-    QString content = QString::fromUtf8(file.readAll());
-    const QRegularExpressionMatch match = AutologinPattern.match(content);
-    if (!match.hasMatch()) {
-        return false;
-    }
-    content.replace(match.capturedStart(2), match.capturedLength(2), name);
-    return writeFile(m_autologinPath, content.toUtf8());
+    return writeFile(m_sessionDropInPath, "[Service]\nUser=" + name.toUtf8() + '\n');
 }
 
 bool DeviceSetup::writeFile(const QString& path, const QByteArray& content) const

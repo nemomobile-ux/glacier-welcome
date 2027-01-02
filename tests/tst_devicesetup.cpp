@@ -13,7 +13,6 @@
 #include <QTest>
 
 namespace {
-const QByteArray Autologin = "[Service]\nExecStart=\nExecStart=-/sbin/agetty --autologin nemo --noclear %I $TERM\n";
 const QString Password = "correct horse";
 
 // One disk: an EFI partition, the root partition, and optionally a partition behind it
@@ -43,7 +42,7 @@ private:
     DeviceSetup* m_setup = nullptr;
 
     QString path(const QString& name) const { return m_root->path() + name; }
-    QString autologinPath() const { return path("/etc/systemd/system/getty@tty1.service.d/autologin.conf"); }
+    QString dropInPath() const { return path("/etc/systemd/system/start-user-session.service.d/glacier-welcome.conf"); }
 
     QByteArray read(const QString& name) const
     {
@@ -63,10 +62,10 @@ private slots:
     {
         m_root = new QTemporaryDir;
         QVERIFY(m_root->isValid());
-        QVERIFY(QDir().mkpath(path("/etc/systemd/system/getty@tty1.service.d")));
+        QVERIFY(QDir().mkpath(path("/etc")));
         QVERIFY(QDir().mkpath(path("/home/nemo")));
-        write(autologinPath(), Autologin);
         m_runner = new FakeRunner;
+        m_runner->sessionDropIn = dropInPath();
         m_runner->mounts = rootMount("/dev/mmcblk0p3", "ext4");
         m_runner->blocks = blockDevices("32000000000");
         m_setup = new DeviceSetup(m_runner, m_root->path());
@@ -143,7 +142,8 @@ private slots:
             QStringList({ "useradd --create-home --shell /bin/bash --groups wheel,video,users jana", "chpasswd",
                 "systemctl daemon-reload", "passwd --lock root" }));
         QCOMPARE(m_runner->input, QByteArray("jana:correct horse\n"));
-        QCOMPARE(read(autologinPath()), QByteArray(Autologin).replace("nemo", "jana"));
+        QCOMPARE(read(dropInPath()), QByteArray("[Service]\nUser=jana\n"));
+        QCOMPARE(m_runner->sessionUser, QByteArray("jana"));
         QVERIFY(!m_setup->accountNeeded());
         QCOMPARE(m_setup->createAccount("petr", Password), QString("no-default-account"));
     }
@@ -158,8 +158,10 @@ private slots:
 
         m_runner->defaultGroups = "nemo users\n";
         QCOMPARE(m_setup->createAccount("petr", Password), QString("no-groups"));
+        m_runner->defaultGroups = "nemo wheel\n";
+        QCOMPARE(m_setup->createAccount("petr", Password), QString("no-groups"));
 
-        write(autologinPath(), "[Service]\nExecStart=/usr/bin/something-else\n");
+        m_runner->sessionUser = "demo";
         QCOMPARE(m_setup->createAccount("petr", Password), QString("no-default-account"));
         QVERIFY(m_runner->commands.isEmpty());
     }
@@ -184,7 +186,7 @@ private slots:
         QCOMPARE(m_runner->commands.last() == "userdel --remove jana", undone);
         // The default account still logs in
         QCOMPARE(m_runner->accounts, QStringList({ "root", "nemo" }));
-        QCOMPARE(read(autologinPath()), Autologin);
+        QVERIFY(!QFile::exists(dropInPath()));
         QVERIFY(m_setup->accountNeeded());
     }
 

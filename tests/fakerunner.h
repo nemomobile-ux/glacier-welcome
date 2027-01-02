@@ -7,11 +7,12 @@
 #define FAKERUNNER_H
 
 #include "commandrunner.h"
-
+#include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
+#include <QRegularExpression>
 
 // Records the commands and plays a phone with the accounts in "accounts". It never starts a program.
 class FakeRunner : public CommandRunner {
@@ -29,6 +30,8 @@ public:
     CommandResult sudo = { 0, "0\n" };
     QByteArray sudoInput;
     QStringList sudoArguments;
+    QByteArray sessionUser = "nemo"; // what systemd has read
+    QString sessionDropIn; // systemd reads the user from here at daemon-reload
     QMap<QString, CommandResult> results; // the result of a changing command, by program; the default is success
 
     QByteArray flatBlocks() const
@@ -69,6 +72,9 @@ public:
             sudoInput = data;
             return sudo;
         }
+        if (program == "systemctl" && arguments.value(0) == "show") {
+            return { 0, sessionUser + '\n' };
+        }
         if (program == "findmnt") {
             return { 0, mounts };
         }
@@ -88,6 +94,13 @@ public:
         }
         if (result.exitCode == 0 && program == "userdel") {
             accounts.removeAll(arguments.last());
+        }
+        if (result.exitCode == 0 && program == "systemctl" && arguments.value(0) == "daemon-reload") {
+            QFile dropIn(sessionDropIn);
+            const QString content = dropIn.open(QIODevice::ReadOnly) ? QString::fromUtf8(dropIn.readAll()) : QString();
+            const QRegularExpression userPattern("^User=(\\S+)$", QRegularExpression::MultilineOption);
+            const QRegularExpressionMatch user = userPattern.match(content);
+            sessionUser = user.hasMatch() ? user.captured(1).toUtf8() : QByteArray("nemo");
         }
         return result;
     }
