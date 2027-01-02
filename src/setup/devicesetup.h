@@ -41,6 +41,7 @@ public:
 
     QString expandStorage();
     QString createAccount(const QString& name, const QString& password);
+    // Also restarts the device; "restart-failed" means the setup is done, but the restart was refused
     QString finishSetup();
     QString timeZone();
     QString setTimeZone(const QString& zone);

@@ -25,6 +25,7 @@ const qint64 MinimumFreeSize = 64 * 1024 * 1024;
 // Programs, found in the PATH that systemd sets for the service
 const QString Btrfs = QStringLiteral("btrfs");
 const QString Chpasswd = QStringLiteral("chpasswd");
+const QString Dsmetool = QStringLiteral("dsmetool");
 const QString Findmnt = QStringLiteral("findmnt");
 const QString Getent = QStringLiteral("getent");
 const QString Growpart = QStringLiteral("growpart");
@@ -230,6 +231,12 @@ QString DeviceSetup::finishSetup()
     }
     if (!writeFile(m_setupDonePath, "done\n")) {
         return QStringLiteral("write-failed");
+    }
+    // The language, the new account and the bigger storage take effect cleanly after a restart. Nemo restarts through
+    // DSME; systemd does it when DSME does not run.
+    if (m_runner->run(Dsmetool, { QStringLiteral("--reboot") }).exitCode != 0
+        && m_runner->run(Systemctl, { QStringLiteral("reboot") }).exitCode != 0) {
+        return QStringLiteral("restart-failed");
     }
     return QString();
 }
